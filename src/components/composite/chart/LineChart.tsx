@@ -9,18 +9,17 @@ import { FiAlertCircle } from 'react-icons/fi';
 import { useAppSelector } from '@/store/hooks';
 import { useGetDeeds } from '@/hooks/deeds/hook';
 import { EventListeners } from '@/constants/enums';
+import { useIsMobile } from '@/store/slices/utils';
 import { PLACEHOLDERS } from '@/constants/placeholders';
 import { useGetRecordsRange } from '@/hooks/records/hook';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LineChartProps, LineChartSeries } from './interface';
 import Skeleton from '@/components/primitive/skeleton/Skeleton';
-import { useIsMobile, useIsTablet } from '@/store/slices/utils';
 import { getDefaultLineChartOptions, getLineColors } from './lineChartTheme';
 import { selectCurrentDeedId, selectEndDate, selectMode, selectStartDate } from '@/store/slices/selectors';
 
-export default function LineChart({ checkedSubDeeds, errorMessage }: LineChartProps = {}) {
+export default function LineChart({ className, seriesData: propSeriesData, checkedSubDeeds, errorMessage }: LineChartProps = {}) {
   const isMobile = useIsMobile();
-  const isTablet = useIsTablet();
   const mode = useAppSelector(selectMode);
   const endDate = useAppSelector(selectEndDate);
   const startDate = useAppSelector(selectStartDate);
@@ -28,21 +27,18 @@ export default function LineChart({ checkedSubDeeds, errorMessage }: LineChartPr
   const containerRef = useRef<HTMLDivElement | null>(null);
   const currentDeedId = useAppSelector(selectCurrentDeedId);
   const { data: deeds, isPending: isDeedsPending } = useGetDeeds();
-  const [isHighchartsLoading, setIsHighchartsLoading] = useState(true);
+  const isStandalone = Boolean(propSeriesData && propSeriesData.length > 0);
+  const hasDeeds = isStandalone ? true : Boolean(deeds && deeds.length > 0);
   const [hiddenSeries, setHiddenSeries] = useState<Record<string, boolean>>({});
-  const { data: records, isPending: isRecordsPending } = useGetRecordsRange(startDate, endDate);
-  
-  const hasDeeds = Boolean(deeds && deeds.length > 0);
-  const isWaitingForInitialDeed = isDeedsPending || (hasDeeds && !currentDeedId);
-
+  const isWaitingForInitialDeed = isStandalone ? false : (isDeedsPending || (hasDeeds && !currentDeedId));
+  const { data: records, isPending: isRecordsPending } = useGetRecordsRange(isStandalone ? undefined : startDate, isStandalone ? undefined : endDate);
+  const [isHighchartsLoading, setIsHighchartsLoading] = useState(() => typeof window === 'undefined' || !(window as unknown as { Highcharts?: unknown }).Highcharts);
   const isInitialLoading = isHighchartsLoading || isWaitingForInitialDeed;
-  const isWaitingForRecords = Boolean(hasDeeds && currentDeedId && isRecordsPending && !records);
-  const showSkeleton = isDeedsPending || (hasDeeds && (isInitialLoading || isWaitingForRecords));
-
+  const isWaitingForRecords = isStandalone ? false : Boolean(hasDeeds && currentDeedId && isRecordsPending && !records);
+  const showSkeleton = isStandalone ? isHighchartsLoading : (isDeedsPending || (hasDeeds && (isInitialLoading || isWaitingForRecords)));
   const currentDeed = deeds?.find((d) => String(d.deed_item_id) === String(currentDeedId));
-  const hasSubDeeds = Boolean(currentDeed?.children && currentDeed.children.length > 0);
-
-  const hasSelectedSubDeed = !hasSubDeeds || currentDeed!.children!.some((sub) => {
+  const hasSubDeeds = Boolean(!isStandalone && currentDeed?.children && currentDeed.children.length > 0);
+  const hasSelectedSubDeed = isStandalone || !hasSubDeeds || currentDeed!.children!.some((sub) => {
     const subId = String(sub.deed_item_id || sub.name);
     const byId = checkedSubDeeds?.[subId];
     const byName = sub.name ? checkedSubDeeds?.[sub.name] : undefined;
@@ -52,18 +48,19 @@ export default function LineChart({ checkedSubDeeds, errorMessage }: LineChartPr
   });
 
   let computedErrorMessage: string | null = null;
-  if (hasDeeds && hasSubDeeds && !hasSelectedSubDeed) {
+  if (!isStandalone && hasDeeds && hasSubDeeds && !hasSelectedSubDeed) {
     computedErrorMessage = PLACEHOLDERS.ERROR_NO_SUB_DEED_SELECTED;
   }
 
   const activeErrorMessage = errorMessage !== undefined ? errorMessage : computedErrorMessage;
 
   const currentRecord = useMemo(() => {
-    if (!records || !currentDeedId) return undefined;
+    if (isStandalone || !records || !currentDeedId) return undefined;
     return records.find((r) => String(r.deed_item_id) === String(currentDeedId));
-  }, [records, currentDeedId]);
+  }, [isStandalone, records, currentDeedId]);
 
   const seriesData: LineChartSeries[] = useMemo(() => {
+    if (isStandalone && propSeriesData) return propSeriesData;
     if (!hasDeeds || !currentRecord) return [];
 
     const end = endDate ? dayjs(endDate).startOf('day') : dayjs().startOf('day');
@@ -131,7 +128,7 @@ export default function LineChart({ checkedSubDeeds, errorMessage }: LineChartPr
         visible: !hiddenSeries[currentDeed?.name || 'Count']
       }
     ];
-  }, [hasDeeds, currentRecord, startDate, endDate, hasSubDeeds, currentDeed, checkedSubDeeds, mode, hiddenSeries]);
+  }, [isStandalone, propSeriesData, hasDeeds, currentRecord, startDate, endDate, hasSubDeeds, currentDeed, checkedSubDeeds, mode, hiddenSeries]);
 
   const hasRecords = useMemo(() => {
     return seriesData.some((series) => series.data.some((point) => point[1] > 0));
@@ -220,7 +217,7 @@ export default function LineChart({ checkedSubDeeds, errorMessage }: LineChartPr
   const showLegend = seriesData.length > 1;
 
   return (
-    <div className={styles.container}>
+    <div className={clsx(styles.container, className)}>
       {showSkeleton && (
         <div className={styles.skeleton__container}>
           <div className={styles.skeleton__line__wrapper}>

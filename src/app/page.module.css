@@ -1,0 +1,102 @@
+.container {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: calc(100vh - 80px);
+}
+
+.section__left {
+  gap: 48px;
+  width: 47%;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.heading {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--foreground-1);
+  font-family: 'Stardos Stencil', cursive;
+}
+
+.subtext {
+  font-size: 18px;
+  line-height: 1.6;
+  text-indent: 90px;
+  color: var(--foreground-2);
+}
+
+.section__middle {
+  width: 6%;
+  box-sizing: border-box;
+}
+
+.section__right {
+  width: 47%;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  justify-content: flex-end;
+}
+
+.button__group {
+  gap: 16px;
+  display: flex;
+  margin-left: 90px;
+  align-items: center;
+}
+
+.button {
+  height: 40px;
+  border: none;
+  outline: none;
+  padding: 0 24px;
+  font-size: 16px;
+  cursor: pointer;
+  min-width: 140px;
+  font-weight: 600;
+  border-radius: 6px;
+  align-items: center;
+  white-space: nowrap;
+  display: inline-flex;
+  justify-content: center;
+  box-shadow: var(--box-shadow);
+  transition: background-color 250ms ease, color 250ms ease, transform 150ms ease, box-shadow 200ms ease;
+}
+
+.button:hover {
+  box-shadow: var(--box-shadow-hover);
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+.primary__button {
+  color: var(--background-3);
+  background: var(--foreground-1);
+}
+
+.primary__button:hover {
+  background: var(--foreground-2);
+}
+
+.secondary__button {
+  color: var(--foreground-1);
+  background: var(--background-3);
+}
+
+.secondary__button:hover {
+  color: var(--foreground-1);
+  background: var(--background-1);
+}
+
+.heading__right {
+  margin-left: 90px;
+}

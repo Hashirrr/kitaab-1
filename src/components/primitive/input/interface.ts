@@ -6,4 +6,5 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   left?: ReactNode;
   right?: ReactNode;
   skeleton?: boolean;
+  hideLabel?: boolean;
 }

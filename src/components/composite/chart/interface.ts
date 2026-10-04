@@ -13,6 +13,11 @@ export interface ChartDataPoint {
 export type ScaleCountsObject = Record<string, number>;
 
 export interface ChartProps {
+  size?: string;
+  className?: string;
+  innerSize?: string;
+  showLegend?: boolean;
+  data?: ChartDataPoint[];
   errorMessage?: string | null;
   checkedScales?: Record<string, boolean>;
   checkedSubDeeds?: Record<string, boolean>;
@@ -20,8 +25,10 @@ export interface ChartProps {
 }
 
 export interface LineChartProps {
-  checkedSubDeeds?: Record<string, boolean>;
+  className?: string;
   errorMessage?: string | null;
+  seriesData?: LineChartSeries[];
+  checkedSubDeeds?: Record<string, boolean>;
 }
 
 export interface LineChartSeries {

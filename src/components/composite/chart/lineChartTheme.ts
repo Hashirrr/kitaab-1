@@ -2,7 +2,7 @@ import { Mode } from '@/constants/enums';
 import type * as Highcharts from 'highcharts';
 import { LineChartSeries } from './interface';
 
-export const getLineColors = (mode: Mode = Mode.light, count: number = 1): string[] => {
+export const getLineColors = (_mode: Mode = Mode.light, count: number = 1): string[] => {
   if (count <= 1) {
     return ['var(--foreground-1)'];
   }
@@ -29,6 +29,9 @@ export const getDefaultLineChartOptions = (mode: Mode = Mode.light, seriesData: 
     chart: {
       type: 'spline',
       backgroundColor: 'transparent',
+      animation: {
+        duration: 1000
+      },
       style: {
         fontFamily: 'inherit'
       },
@@ -59,7 +62,7 @@ export const getDefaultLineChartOptions = (mode: Mode = Mode.light, seriesData: 
         color: textColor,
         fontSize: '12px'
       },
-      headerFormat: '<span style="font-size: 11px; color: var(--foreground-3); font-weight: 500;">{point.key}</span><br/>',
+      headerFormat: '<span style="font-size: 12px; color: var(--foreground-3); font-weight: 500;">{point.key}</span><br/>',
       pointFormat:
         '<span style="color:{point.color}">\u25CF</span> <b>{series.name}</b>: <b>{point.y}</b><br/>'
     },
@@ -77,7 +80,7 @@ export const getDefaultLineChartOptions = (mode: Mode = Mode.light, seriesData: 
       labels: {
         style: {
           color: labelColor,
-          fontSize: isMobile ? '10px' : '11px'
+          fontSize: isMobile ? '10px' : '12px'
         }
       }
     },
@@ -91,13 +94,16 @@ export const getDefaultLineChartOptions = (mode: Mode = Mode.light, seriesData: 
       labels: {
         style: {
           color: labelColor,
-          fontSize: isMobile ? '10px' : '11px'
+          fontSize: isMobile ? '10px' : '12px'
         }
       }
     },
     plotOptions: {
       spline: {
         lineWidth: 2.5,
+        animation: {
+          duration: 1000
+        },
         marker: {
           enabled: false,
           radius: 3.5,
@@ -136,6 +142,9 @@ export const getDefaultLineChartOptions = (mode: Mode = Mode.light, seriesData: 
       data: s.data,
       visible: s.visible !== false,
       color: s.color || colors[index % colors.length],
+      animation: {
+        duration: 1000
+      }
     })) as Highcharts.SeriesOptionsType[],
     responsive: {
       rules: [

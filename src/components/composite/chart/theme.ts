@@ -1,29 +1,25 @@
 import { Mode } from '@/constants/enums';
 import type * as Highcharts from 'highcharts';
 import type { ChartDataPoint } from './interface';
-import { formatChartDataFromObject, getScaleOpacities } from './utils';
+import { formatChartDataFromObject, getChartColors } from './utils';
 
-export const getChartColors = (mode: Mode = Mode.light, count: number = 4): string[] => {
-  const isDark = mode === Mode.dark;
-  const opacities = getScaleOpacities(count);
-  const rgb = isDark ? '255, 255, 255' : '0, 0, 0';
-  return opacities.map((opacity) => `rgba(${rgb}, ${opacity})`);
-};
-
-export const getDefaultChartOptions = (mode: Mode = Mode.light, data: ChartDataPoint[] = formatChartDataFromObject(), isMobile?: boolean, isTablet?: boolean, onToggleScale?: (scaleName: string, isChecked: boolean) => void): Highcharts.Options => {
+export const getDefaultChartOptions = (mode: Mode = Mode.light, data: ChartDataPoint[] = formatChartDataFromObject(), isMobile?: boolean, isTablet?: boolean, onToggleScale?: (scaleName: string, isChecked: boolean) => void, innerSize?: string, size?: string): Highcharts.Options => {
   const isDark = mode === Mode.dark;
   const borderRadius = isMobile ? 5 : 10;
   const textColor = 'var(--foreground-1)';
   const labelColor = 'var(--foreground-2)';
   const defaultDataLabelsEnabled = !isTablet;
-  const defaultSize = isTablet ? '100%' : '80%';
+  const defaultSize = size || (isTablet ? '100%' : '80%');
   const colors = getChartColors(mode, data.length);
   const borderColor = isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.12)';
 
   return {
     chart: {
       type: 'variablepie',
-      backgroundColor: 'transparent'
+      backgroundColor: 'transparent',
+      animation: {
+        duration: 1000
+      }
     },
     title: {
       text: ''
@@ -60,6 +56,10 @@ export const getDefaultChartOptions = (mode: Mode = Mode.light, data: ChartDataP
         borderRadius,
         borderWidth: 1,
         size: defaultSize,
+        innerSize: '30%',
+        animation: {
+          duration: 1000
+        },
         point: {
           events: {
             legendItemClick: function () {
@@ -85,8 +85,8 @@ export const getDefaultChartOptions = (mode: Mode = Mode.light, data: ChartDataP
           backgroundColor: 'var(--background-3)',
           style: {
             color: labelColor,
-            fontWeight: 'bold',
-            fontStyle: 'italic',
+            fontWeight: '600',
+            fontSize: '12px',
             textOutline: 'none'
           },
           enabled: defaultDataLabelsEnabled
@@ -105,14 +105,17 @@ export const getDefaultChartOptions = (mode: Mode = Mode.light, data: ChartDataP
         innerSize: '30%',
         size: defaultSize,
         showInLegend: true,
-        type: 'variablepie'
+        type: 'variablepie',
+        animation: {
+          duration: 1000
+        }
       }
     ],
     responsive: {
       rules: [
         {
           condition: {
-            maxWidth: 1024
+            maxWidth: 320
           },
           chartOptions: {
             legend: {

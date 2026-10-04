@@ -1,5 +1,5 @@
+import { Mode } from '@/constants/enums';
 import type * as Highcharts from 'highcharts';
-import type { DeedItem } from '@/hooks/deeds/interface';
 import { PLACEHOLDERS } from '@/constants/placeholders';
 import type { ScaleItem } from '@/hooks/scales/interface';
 import type { ChartDataPoint, ScaleCountsObject } from './interface';
@@ -175,4 +175,11 @@ export const getScaleOpacities = (count: number): number[] => {
   });
 };
 
-export { getChartColors, getDefaultChartOptions } from './theme';
+export const getChartColors = (mode: Mode = Mode.light, count: number = 4): string[] => {
+  const isDark = mode === Mode.dark;
+  const opacities = getScaleOpacities(count);
+  const rgb = isDark ? '255, 255, 255' : '0, 0, 0';
+  return opacities.map((opacity) => `rgba(${rgb}, ${opacity})`);
+};
+
+export { getDefaultChartOptions } from './theme';

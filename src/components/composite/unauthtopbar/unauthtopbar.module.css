@@ -1,0 +1,46 @@
+.topbar {
+  gap: 16px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  justify-content: space-between;
+}
+
+.logo__link {
+  border-radius: 6px;
+  align-items: center;
+  display: inline-flex;
+  text-decoration: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.logo__link:hover {
+  opacity: 0.85;
+}
+
+.logo__link:active {
+  transform: scale(0.98);
+}
+
+.cursor__pointer {
+  cursor: pointer;
+}
+
+.logo__light {
+  display: var(--display-light);
+}
+
+.logo__dark {
+  display: var(--display-dark);
+}
+
+.right__section {
+  gap: 12px;
+  display: flex;
+  align-items: center;
+}
+
+.margin {
+  margin-bottom: 26px;
+}

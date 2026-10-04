@@ -47,3 +47,7 @@
 .shadow {
   box-shadow: var(--box-shadow);
 }
+
+.border__radius {
+  border-radius: 10px;
+}

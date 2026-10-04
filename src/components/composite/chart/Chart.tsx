@@ -6,6 +6,7 @@ import type * as Highcharts from 'highcharts';
 import type { ChartProps } from './interface';
 import { FiAlertCircle } from 'react-icons/fi';
 import { useAppSelector } from '@/store/hooks';
+import { getDefaultChartOptions } from './theme';
 import { useGetDeeds } from '@/hooks/deeds/hook';
 import { useGetScales } from '@/hooks/scales/hook';
 import { EventListeners } from '@/constants/enums';
@@ -14,13 +15,12 @@ import { useGetRecordsRange } from '@/hooks/records/hook';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Skeleton from '@/components/primitive/skeleton/Skeleton';
 import { useIsMobile, useIsTablet } from '@/store/slices/utils';
-import { getDefaultChartOptions, getChartColors } from './theme';
-import { formatChartDataFromObject, getScalesRecordData, loadHighcharts } from './utils';
+import { formatChartDataFromObject, getChartColors, getScalesRecordData, loadHighcharts } from './utils';
 import { selectCurrentDeedId, selectEndDate, selectMode, selectStartDate } from '@/store/slices/selectors';
 
 const SKELETON_LEGEND_WIDTHS = [75, 56, 42, 65];
 
-export default function Chart({ checkedScales, checkedSubDeeds, errorMessage, onToggleScale }: ChartProps = {}) {
+export default function Chart({ className, data: staticData, showLegend = true, innerSize, size, checkedScales, checkedSubDeeds, errorMessage, onToggleScale }: ChartProps = {}) {
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
   const mode = useAppSelector(selectMode);
@@ -29,17 +29,17 @@ export default function Chart({ checkedScales, checkedSubDeeds, errorMessage, on
   const chartRef = useRef<Highcharts.Chart | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const currentDeedId = useAppSelector(selectCurrentDeedId);
+  const isStandalone = Boolean(staticData && staticData.length > 0);
   const { data: deeds, isPending: isDeedsPending } = useGetDeeds();
-  const [isHighchartsLoading, setIsHighchartsLoading] = useState(true);
-  const { data: scales, isPending: isScalesPending } = useGetScales(currentDeedId);
-  const { data: records, isPending: isRecordsPending } = useGetRecordsRange(startDate, endDate);
-
-  const hasDeeds = Boolean(deeds && deeds.length > 0);
-  const isWaitingForInitialDeed = isDeedsPending || (hasDeeds && !currentDeedId);
+  const [isHighchartsLoading, setIsHighchartsLoading] = useState(() => typeof window === 'undefined' || !(window as unknown as { Highcharts?: unknown }).Highcharts);
+  const { data: scales, isPending: isScalesPending } = useGetScales(isStandalone ? undefined : currentDeedId);
+  const { data: records, isPending: isRecordsPending } = useGetRecordsRange(isStandalone ? undefined : startDate, isStandalone ? undefined : endDate);
+  const hasDeeds = isStandalone ? true : Boolean(deeds && deeds.length > 0);
+  const isWaitingForInitialDeed = isStandalone ? false : isDeedsPending || (hasDeeds && !currentDeedId);
   const isInitialLoading = isHighchartsLoading || isWaitingForInitialDeed;
-  const isWaitingForScales = Boolean(hasDeeds && currentDeedId && isScalesPending && !scales);
-  const isWaitingForRecords = Boolean(hasDeeds && currentDeedId && isRecordsPending && !records);
-  const showSkeleton = isDeedsPending || (hasDeeds && (isInitialLoading || isWaitingForScales || isWaitingForRecords));
+  const isWaitingForScales = isStandalone ? false : Boolean(hasDeeds && currentDeedId && isScalesPending && !scales);
+  const isWaitingForRecords = isStandalone ? false : Boolean(hasDeeds && currentDeedId && isRecordsPending && !records);
+  const showSkeleton = isStandalone ? isHighchartsLoading : isDeedsPending || (hasDeeds && (isInitialLoading || isWaitingForScales || isWaitingForRecords));
 
   const currentDeed = deeds?.find((d) => String(d.deed_item_id) === String(currentDeedId));
   const hasSubDeeds = Boolean(currentDeed?.children && currentDeed.children.length > 0);
@@ -72,6 +72,22 @@ export default function Chart({ checkedScales, checkedSubDeeds, errorMessage, on
   const activeErrorMessage = errorMessage !== undefined ? errorMessage : computedErrorMessage;
 
   const chartData = useMemo(() => {
+    if (isStandalone && staticData) {
+      const colors = getChartColors(mode, staticData.length);
+      return staticData.map((point, index) => {
+        const hasValue = point.y > 0;
+        return {
+          ...point,
+          color: point.color || colors[index],
+          showInLegend: hasValue,
+          dataLabels: {
+            enabled: hasValue && !isTablet
+          },
+          visible: checkedScales?.[point.name] !== undefined ? checkedScales[point.name] : true,
+        };
+      });
+    }
+
     if (!hasDeeds) return [];
     const scalesObject = getScalesRecordData(scales, records, currentDeedId, checkedSubDeeds);
     const data = formatChartDataFromObject(scalesObject);
@@ -88,7 +104,7 @@ export default function Chart({ checkedScales, checkedSubDeeds, errorMessage, on
         visible: checkedScales?.[point.name] !== undefined ? checkedScales[point.name] : true,
       };
     });
-  }, [hasDeeds, scales, records, currentDeedId, deeds, checkedSubDeeds, mode, checkedScales, isTablet]);
+  }, [isStandalone, staticData, hasDeeds, scales, records, currentDeedId, checkedSubDeeds, mode, checkedScales, isTablet]);
 
   const hasRecords = chartData.some((point) => point.y > 0);
 
@@ -97,8 +113,8 @@ export default function Chart({ checkedScales, checkedSubDeeds, errorMessage, on
   }, [chartData]);
 
   const chartOptions = useMemo(() => {
-    return getDefaultChartOptions(mode, chartData, isMobile, isTablet, onToggleScale);
-  }, [mode, chartData, isMobile, isTablet, onToggleScale]);
+    return getDefaultChartOptions(mode, chartData, isMobile, isTablet, onToggleScale, innerSize, size);
+  }, [mode, chartData, isMobile, isTablet, onToggleScale, innerSize, size]);
 
   useEffect(() => {
     let isMounted = true;
@@ -164,7 +180,7 @@ export default function Chart({ checkedScales, checkedSubDeeds, errorMessage, on
           }
         } else {
           if (chartRef.current.series?.[0]) {
-            chartRef.current.series[0].setData(chartData as any, true, true);
+            chartRef.current.series[0].setData(chartData as unknown as Highcharts.PointOptionsObject[], true, true);
           }
           chartRef.current.update(chartOptions, true, false);
         }
@@ -229,7 +245,7 @@ export default function Chart({ checkedScales, checkedSubDeeds, errorMessage, on
   };
 
   return (
-    <div className={styles.container}>
+    <div className={clsx(styles.container, className)}>
       {showSkeleton && (
         <div className={styles.skeleton__container}>
           <div className={styles.skeleton__circle__wrapper}>
@@ -274,7 +290,7 @@ export default function Chart({ checkedScales, checkedSubDeeds, errorMessage, on
         <div className={styles.chart__area}>
           <div ref={containerRef} className={styles.chart} />
         </div>
-        {legendItems.length > 0 && (
+        {showLegend && legendItems.length > 0 && (
           <div className={styles.legend}>
             {legendItems.map((item) => {
               const isChecked = item.visible !== false;

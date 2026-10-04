@@ -3,7 +3,7 @@
 import styles from './tooltip.module.css';
 import { TooltipProps } from './interface';
 import { cloneElement, isValidElement, useState } from 'react';
-import { offset, flip, shift, useFloating, useHover, useFocus, useDismiss, useRole, useInteractions, autoUpdate } from '@floating-ui/react';
+import { offset, flip, shift, useFloating, useHover, useFocus, useDismiss, useRole, useInteractions, autoUpdate, FloatingPortal } from '@floating-ui/react';
 
 export default function Tooltip({ children, content, placement = 'top', disabled = false }: TooltipProps) {
   const [open, setOpen] = useState(false);
@@ -16,7 +16,7 @@ export default function Tooltip({ children, content, placement = 'top', disabled
     middleware: [ offset(8), flip(), shift({ padding: 8 }) ]
   });
 
-  const hover = useHover(context, { move: false, enabled: !disabled });
+  const hover = useHover(context, { enabled: !disabled });
 
   const focus = useFocus(context, { enabled: !disabled });
 
@@ -33,14 +33,16 @@ export default function Tooltip({ children, content, placement = 'top', disabled
       {cloneElement(children, getReferenceProps({ ref: refs.setReference, ...(children.props as object) }))}
 
       {open && content && !disabled && (
-        <div
-          ref={refs.setFloating}
-          style={floatingStyles}
-          className={styles.tooltip}
-          {...getFloatingProps()}
-        >
-          {content}
-        </div>
+        <FloatingPortal>
+          <div
+            ref={refs.setFloating}
+            style={floatingStyles}
+            className={styles.tooltip}
+            {...getFloatingProps()}
+          >
+            {content}
+          </div>
+        </FloatingPortal>
       )}
     </>
   );

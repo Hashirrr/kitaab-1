@@ -8,6 +8,11 @@ export enum IconButtonBackground {
   secondary = 'secondary'
 }
 
+export enum ButtonVariant {
+  primary = 'primary',
+  secondary = 'secondary'
+}
+
 export enum Mode {
   dark = 'dark',
   light = 'light'
@@ -120,3 +125,11 @@ export enum MessageSender {
   me = 'me',
   other = 'other'
 };
+
+export enum SnackbarVariant {
+  info = 'info',
+  error = 'error',
+  default = 'default',
+  success = 'success',
+  warning = 'warning'
+}

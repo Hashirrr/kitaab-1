@@ -6,4 +6,5 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   icon: ReactNode;
   variant: string;
   shadow?: boolean;
+  borderRadius?: boolean;
 }
