@@ -13,10 +13,12 @@ export interface DropdownProps {
   label?: string;
   value?: string;
   helper?: string;
+  left?: ReactNode;
   required?: boolean;
   disabled?: boolean;
   skeleton?: boolean;
   className?: string;
+  placeholder?: string;
   defaultValue?: string;
   width?: string | number;
   onChange?: (value: string) => void;

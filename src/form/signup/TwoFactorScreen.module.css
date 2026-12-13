@@ -1,0 +1,166 @@
+.container {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  margin-top: 14px;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.header {
+  gap: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon__wrapper {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  color: var(--foreground-1);
+  background: var(--background-2);
+  border: 1px solid var(--background-1);
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--foreground-1);
+}
+
+.content__body {
+  width: 100%;
+  display: flex;
+  padding: 12px 6px;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.info__text {
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--foreground-2);
+}
+
+.email__highlight {
+  display: block;
+  margin-top: 4px;
+  font-weight: 700;
+  font-size: 13px;
+  word-break: break-all;
+  color: var(--foreground-1);
+}
+
+.actions {
+  gap: 10px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+
+.checkbox__row {
+  gap: 7px;
+  display: flex;
+  cursor: pointer;
+  user-select: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkbox {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--foreground-1);
+}
+
+.checkbox__text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--foreground-3);
+  transition: color 150ms ease;
+}
+
+.checkbox__row:hover .checkbox__text {
+  color: var(--foreground-1);
+}
+
+.button__group {
+  gap: 8px;
+  width: 100%;
+  display: flex;
+}
+
+.btn {
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 6px;
+  white-space: nowrap;
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  box-shadow: var(--box-shadow);
+  transition: background-color 250ms ease, color 250ms ease, transform 150ms ease, box-shadow 200ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  box-shadow: var(--box-shadow-hover);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  transform: none;
+  box-shadow: none;
+  cursor: var(--not-allowed-cursor);
+}
+
+.secondary__btn {
+  box-shadow: none;
+  color: var(--foreground-3);
+  background: var(--background-2);
+}
+
+.secondary__btn:hover:not(:disabled) {
+  box-shadow: none;
+  color: var(--foreground-2);
+  background: var(--background-1);
+}
+
+.secondary__btn:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  cursor: var(--not-allowed-cursor);
+}
+
+.primary__btn {
+  color: var(--background-3);
+  background: var(--foreground-1);
+}
+
+.primary__btn:hover:not(:disabled) {
+  background: var(--foreground-2);
+}
+
+.primary__btn:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}

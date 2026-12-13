@@ -21,24 +21,32 @@ export const isFormDisabled = <T extends object>(values: T, errors: FormikErrors
   return hasEmptyField || hasErrors || !isValid;
 };
 
-export const onLoginSubmit = async (values: LoginFormValues, login: (data: LoginRequest) => Promise<LoginResponse>, router: AppRouterInstance, resetForm?: () => void, onError?: (message: string) => void) => {
+export const onLoginSubmit = async (values: LoginFormValues, login: (data: LoginRequest) => Promise<LoginResponse>, router: AppRouterInstance, resetForm?: () => void, onError?: (message: string) => void, onTwoFactorRequired?: () => void) => {
   try {
     const anonymousId = typeof window !== 'undefined' ? localStorage.getItem('anonymous_id') || '62854e4b7a0475e2' : '62854e4b7a0475e2';
 
-    await login({
+    const res = await login({
       password: values.password,
       anonymous_id: anonymousId,
       email: values.email.trim()
     });
 
+    if (res?.two_factor_enabled && !res?.access_token) {
+      onTwoFactorRequired?.();
+      return;
+    }
+
     resetForm?.();
     router.push(PLACEHOLDERS.SIDEBAR_LI_HREF_DASHBOARD);
-  } catch (err: any) {
-    onError?.('Invalid email or password');
+  } catch (err: unknown) {
+    const errorResponse = err as { response?: { data?: { message?: string | string[] } } };
+    const apiError = errorResponse?.response?.data?.message;
+    const message = Array.isArray(apiError) ? apiError[0] : (apiError || 'Invalid email or password');
+    onError?.(message);
   }
 };
 
-export const handleFormSubmit = async (values: LoginFormValues, helpers: FormikHelpers<LoginFormValues>, loginMutation: (data: LoginRequest) => Promise<LoginResponse>, router: AppRouterInstance, dispatch: AppDispatch, onSubmit?: (values: LoginFormValues, helpers: FormikHelpers<LoginFormValues>) => void) => {
+export const handleFormSubmit = async (values: LoginFormValues, helpers: FormikHelpers<LoginFormValues>, loginMutation: (data: LoginRequest) => Promise<LoginResponse>, router: AppRouterInstance, dispatch: AppDispatch, onSubmit?: (values: LoginFormValues, helpers: FormikHelpers<LoginFormValues>) => void, onTwoFactorRequired?: () => void) => {
   if (onSubmit) {
     onSubmit(values, helpers);
     return;
@@ -48,6 +56,7 @@ export const handleFormSubmit = async (values: LoginFormValues, helpers: FormikH
     loginMutation,
     router,
     helpers.resetForm,
-    (errorMessage) => dispatch(openSnackbar({ message: errorMessage, variant: SnackbarVariant.error }))
+    (errorMessage) => dispatch(openSnackbar({ message: errorMessage, variant: SnackbarVariant.error })),
+    onTwoFactorRequired
   );
 };

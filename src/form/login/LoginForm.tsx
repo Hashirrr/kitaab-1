@@ -1,29 +1,86 @@
 'use client';
 
 import clsx from 'clsx';
-import { useState } from 'react';
 import styles from './login.module.css';
 import useLoginForm from './useLoginForm';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLogin } from '@/hooks/auth/hook';
 import { LoginFormProps } from './interface';
 import { useAppDispatch } from '@/store/hooks';
+import { SnackbarVariant } from '@/constants/enums';
+import { openSnackbar } from '@/store/slices/uiSlice';
 import Input from '@/components/primitive/input/Input';
+import OtpVerification from '@/form/signup/OtpVerification';
 import Tooltip from '@/components/primitive/tooltip/Tooltip';
+import SendingOtpScreen from '@/form/signup/SendingOtpScreen';
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa6';
-import { getLoginTooltip, handleFormSubmit, isFormDisabled } from './utils';
+import { getLoginTooltip, handleFormSubmit, isFormDisabled, onLoginSubmit } from './utils';
 
-export default function LoginForm({ onSubmit, onGuestLogin, onForgotPassword }: LoginFormProps) {
+export default function LoginForm({ onSubmit, onGuestLogin, onForgotPassword, onOtpFlowStateChange }: LoginFormProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [showOtpScreen, setShowOtpScreen] = useState(false);
   const { mutateAsync: loginMutation, isPending: isLoginPending } = useLogin();
 
+  const isInOtpFlow = Boolean(isSendingOtp || showOtpScreen);
+
+  useEffect(() => {
+    onOtpFlowStateChange?.(isInOtpFlow);
+  }, [isInOtpFlow, onOtpFlowStateChange]);
+
   const formik = useLoginForm({
-    onSubmit: (values, helpers) => handleFormSubmit(values, helpers, loginMutation, router, dispatch, onSubmit)
+    onSubmit: (values, helpers) => handleFormSubmit(values, helpers, loginMutation, router, dispatch, onSubmit, () => { setPendingEmail(values.email.trim()); setIsSendingOtp(true); })
   });
   const [showPassword, setShowPassword] = useState(false);
   const togglePasswordVisibility = () => setShowPassword((prev) => !prev);
   const isLoginDisabled = isFormDisabled(formik.values, formik.errors, formik.isValid);
+
+  const handleGuestClick = async () => {
+    formik.setFieldValue('email', process.env.NEXT_PUBLIC_GUEST_EMAIL);
+    formik.setFieldValue('password', process.env.NEXT_PUBLIC_GUEST_PASSWORD);
+    if (onGuestLogin) {
+      onGuestLogin();
+      return;
+    }
+    await onLoginSubmit(
+      { email: process.env.NEXT_PUBLIC_GUEST_EMAIL || '', password: process.env.NEXT_PUBLIC_GUEST_PASSWORD || '' },
+      loginMutation,
+      router,
+      undefined,
+      (errorMessage) => dispatch(openSnackbar({ message: errorMessage, variant: SnackbarVariant.error })),
+      () => {
+        setPendingEmail(process.env.NEXT_PUBLIC_GUEST_EMAIL || '');
+        setIsSendingOtp(true);
+      }
+    );
+  };
+
+  if (isSendingOtp) {
+    return (
+      <SendingOtpScreen
+        email={pendingEmail}
+        onComplete={() => {
+          setIsSendingOtp(false);
+          setShowOtpScreen(true);
+        }}
+      />
+    );
+  }
+
+  if (showOtpScreen) {
+    return (
+      <OtpVerification
+        email={pendingEmail}
+        onSuccess={() => {
+          setShowOtpScreen(false);
+          router.push('/dashboard');
+        }}
+      />
+    );
+  }
 
   return (
       <form className={styles.form} onSubmit={formik.handleSubmit} noValidate>
@@ -78,8 +135,9 @@ export default function LoginForm({ onSubmit, onGuestLogin, onForgotPassword }: 
         <div className={styles.button__group}>
           <button
             type='button'
+            disabled={isLoginPending}
+            onClick={handleGuestClick}
             className={clsx(styles.btn, styles.secondary__btn)}
-            onClick={onGuestLogin}
           >
             Login as Guest
           </button>

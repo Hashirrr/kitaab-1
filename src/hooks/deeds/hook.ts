@@ -1,6 +1,6 @@
 import { QUERY } from '@/constants/query';
 import { useAppSelector } from '@/store/hooks';
-import { DeedCategoryApi } from '@/constants/enums';
+import { DeedCategoryApi, LocalStorage } from '@/constants/enums';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { selectCurrentDeedId, selectDeedCategory } from '@/store/slices/selectors';
 import { createDeed, deleteDeed, updateDeed, updateDeedsDisplayOrder, getDeeds } from './api';
@@ -11,7 +11,13 @@ const { deeds, create, update, display_order } = QUERY;
 export const useGetDeeds = () => {
   const deedCategory = useAppSelector(selectDeedCategory);
   const type = DeedCategoryApi[deedCategory];
-  return useQuery({ queryKey: [deeds, type], queryFn: () => getDeeds(type) });
+  const hasToken = typeof window !== 'undefined' ? localStorage.getItem(LocalStorage.access_token) : null;
+
+  return useQuery({
+    enabled: !!hasToken,
+    queryKey: [deeds, type],
+    queryFn: () => getDeeds(type)
+  });
 };
 
 export const useCreateDeed = () => {

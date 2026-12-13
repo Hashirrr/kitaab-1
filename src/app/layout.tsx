@@ -2,7 +2,6 @@ import './globals.css';
 import AppLayout from './AppLayout';
 import StoreProvider from '@/store/Provider';
 import type { Metadata, Viewport } from 'next';
-import { themeScript } from '@/store/slices/utils';
 import { ChildrenProps } from '@/store/slices/interface';
 
 export const viewport: Viewport = {
@@ -43,9 +42,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<ChildrenProps>) {
   return (
     <html lang='en' suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+      <head />
       <body>
         <StoreProvider>
           <AppLayout>{children}</AppLayout>

@@ -3,7 +3,7 @@ import * as Yup from 'yup';
 export const loginValidationSchema = Yup.object({
   email: Yup.string()
     .trim()
-    .email('Invalid email')
+    .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Invalid email')
     .required('Email is required'),
   password: Yup.string().required('Password is required')
 });

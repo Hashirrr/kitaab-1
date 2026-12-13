@@ -9,7 +9,7 @@ import { HTMLAttributeType } from '@/constants/enums';
 import { DropdownOption, DropdownProps } from './interface';
 import { KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 
-export default function Dropdown({ id, name, label, helper, required, disabled, skeleton, options, value, defaultValue, onChange, className, width }: DropdownProps) {
+export default function Dropdown({ id, left, name, label, helper, required, disabled, skeleton, options, value, defaultValue, placeholder, onChange, className, width }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [internalValue, setInternalValue] = useState<string>(defaultValue || '');
   const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
@@ -156,13 +156,20 @@ export default function Dropdown({ id, name, label, helper, required, disabled, 
         })}
       >
         <div className={styles.trigger__content}>
-          {selectedOption?.icon && (
+          {left ? (
+            <span className={styles.trigger__icon}>
+              {left}
+            </span>
+          ) : selectedOption?.icon ? (
             <span className={styles.trigger__icon}>
               {selectedOption.icon}
             </span>
-          )}
-          <span className={styles.trigger__text}>
-            {selectedOption?.label}
+          ) : null}
+          <span className={clsx(styles.trigger__text, {
+              [styles.placeholder]: !selectedOption
+            })}
+          >
+            {selectedOption ? selectedOption.label : (placeholder || '')}
           </span>
         </div>
         <span

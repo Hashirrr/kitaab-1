@@ -1,0 +1,17 @@
+.container {
+  flex: 1;
+  gap: 8px;
+  width: 100%;
+  display: flex;
+  margin-top: 14px;
+  min-height: 200px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground-2);
+}

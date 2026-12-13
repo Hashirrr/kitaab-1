@@ -18,8 +18,7 @@ export function ViewportWatcher() {
       dispatch(setDeedCategory(savedCategory));
     }
 
-    const isDark = document.documentElement.classList.contains(Mode.dark);
-    const savedMode = (localStorage.getItem(LocalStorage.mode) as Mode) || (isDark ? Mode.dark : Mode.light);
+    const savedMode = (localStorage.getItem(LocalStorage.mode) as Mode) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? Mode.dark : Mode.light);
     if (savedMode && Object.values(Mode).includes(savedMode)) {
       dispatch(setMode(savedMode));
     }

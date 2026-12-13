@@ -16,7 +16,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import IconButton from '@/components/primitive/iconbutton/IconButton';
 import { Cursor, IconButtonBackground, Mode } from '@/constants/enums';
 
-export default function UnauthTopbar({ className, logoHref, showThemeToggle = true, onLogoClick, onSubscribe, children }: UnauthTopbarProps) {
+export default function UnauthTopbar({ className, logoHref = '/', showThemeToggle = true, onLogoClick, onSubscribe, children }: UnauthTopbarProps) {
   const dispatch = useAppDispatch();
   const mode = useAppSelector(selectMode);
 

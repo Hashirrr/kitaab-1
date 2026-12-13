@@ -1,7 +1,18 @@
 .logo__section {
   display: flex;
+  cursor: pointer;
   align-items: center;
+  text-decoration: none;
   justify-content: center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.logo__section:hover {
+  opacity: 0.85;
+}
+
+.logo__section:active {
+  transform: scale(0.97);
 }
 
 .logo__light {

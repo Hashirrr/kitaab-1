@@ -40,11 +40,6 @@ export default function Home() {
             type='button'
             cursor={Cursor.pointer}
             variant={ButtonVariant.secondary}
-            onClick={() => {
-              const featuresSection = document.getElementById('features');
-              if (featuresSection) featuresSection.scrollIntoView({ behavior: 'smooth' });
-              else router.push('/support');
-            }}
           >
             Learn More
           </Button>

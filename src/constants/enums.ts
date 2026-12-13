@@ -76,12 +76,20 @@ export enum Routes {
 export enum LocalStorage {
   mode = 'mode',
   access_token = 'access_token',
-  deed_category = 'deed_category'
+  master_key = 'master_key',
+  deed_category = 'deed_category',
+  anonymous_id = 'anonymous_id',
+  pending_clicks = 'pending_clicks',
+  pending_navigations = 'pending_navigations'
 }
 
 export enum SessionStorage {
   mode = 'mode',
-  deed_category = 'deed_category'
+  deed_category = 'deed_category',
+  session_id = 'session_id',
+  pending_password = 'pending_password',
+  clicks = 'clicks',
+  navigations = 'navigations'
 }
 
 export enum DeedHideTypes {
