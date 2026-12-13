@@ -52,31 +52,39 @@ const moveSessionCountsToPending = (): void => {
   }
 };
 
+// Registers the visitor with the backend. The session only counts as started once the call
+// succeeds, so a failed call (offline, wrong API URL, CORS) is retried on the next page change
+// and the visitor row exists before login or signup needs it.
+let trackingInFlight = false;
+
+const startSession = (): void => {
+  if (sessionStorage.getItem(SessionStorage.session_id) || trackingInFlight) return;
+  trackingInFlight = true;
+  const clicks = readCount(localStorage, LocalStorage.pending_clicks);
+  const navigations = readCount(localStorage, LocalStorage.pending_navigations);
+  api.post(ENDPOINTS.track_visitor, {
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+    anonymous_id: getAnonymousId(),
+    device_type: getDeviceType(),
+    clicks,
+    navigations
+  })
+    .then(() => {
+      sessionStorage.setItem(SessionStorage.session_id, randomHex(8));
+      sessionStorage.setItem(SessionStorage.clicks, '0');
+      sessionStorage.setItem(SessionStorage.navigations, '0');
+      addCount(localStorage, LocalStorage.pending_clicks, -clicks);
+      addCount(localStorage, LocalStorage.pending_navigations, -navigations);
+    })
+    .catch(() => undefined)
+    .finally(() => { trackingInFlight = false; });
+};
+
 export default function VisitorTracker() {
   const pathname = usePathname();
   const previousPath = useRef<string | null>(null);
 
   useEffect(() => {
-    const anonymousId = getAnonymousId();
-    if (!sessionStorage.getItem(SessionStorage.session_id)) {
-      sessionStorage.setItem(SessionStorage.session_id, randomHex(8));
-      sessionStorage.setItem(SessionStorage.clicks, '0');
-      sessionStorage.setItem(SessionStorage.navigations, '0');
-      const clicks = readCount(localStorage, LocalStorage.pending_clicks);
-      const navigations = readCount(localStorage, LocalStorage.pending_navigations);
-      api.post(ENDPOINTS.track_visitor, {
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-        anonymous_id: anonymousId,
-        device_type: getDeviceType(),
-        clicks,
-        navigations
-      })
-        .then(() => {
-          addCount(localStorage, LocalStorage.pending_clicks, -clicks);
-          addCount(localStorage, LocalStorage.pending_navigations, -navigations);
-        })
-        .catch(() => undefined);
-    }
     const onClick = () => addCount(sessionStorage, SessionStorage.clicks, 1);
     const onHide = () => {
       if (document.visibilityState === 'hidden') {
@@ -94,6 +102,7 @@ export default function VisitorTracker() {
   }, []);
 
   useEffect(() => {
+    startSession();
     if (previousPath.current !== null && previousPath.current !== pathname) {
       addCount(sessionStorage, SessionStorage.navigations, 1);
     }
