@@ -1,15 +1,6 @@
 import dayjs from 'dayjs';
 import { Overflow } from '@/constants/enums';
 
-export const getDayLabel = (timestamp: number): string => {
-  const d = dayjs(timestamp);
-  const now = dayjs();
-  if (d.isSame(now, 'day')) return 'Today';
-  if (d.isSame(now.subtract(1, 'day'), 'day')) return 'Yesterday';
-  if (d.isSame(now, 'year')) return d.format('MMMM D');
-  return d.format('MMMM D, YYYY');
-};
-
 export const formatMessageTime = (timestamp: number): string => dayjs(timestamp).format('h:mm A');
 
 export const handleTextareaInput = (e: React.FormEvent<HTMLTextAreaElement>): void => {

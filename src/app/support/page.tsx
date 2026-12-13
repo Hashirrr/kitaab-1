@@ -3,17 +3,16 @@
 import clsx from 'clsx';
 import { IoSend } from 'react-icons/io5';
 import styles from './support.module.css';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { MessageSender } from '@/constants/enums';
 import { useSupportChat } from '@/hooks/support/useSupportChat';
-import { Cursor, IconButtonBackground, MessageSender } from '@/constants/enums';
-import IconButton from '@/components/primitive/iconbutton/IconButton';
-import { SUPPORT_GREETING, formatMessageTime, getDayLabel, handleKeyDown, handleTextareaInput, resetTextareaHeight } from './utils';
+import { SUPPORT_GREETING, formatMessageTime, handleKeyDown, handleTextareaInput, resetTextareaHeight } from './utils';
 
 export default function Support() {
   const [inputText, setInputText] = useState<string>('');
   const { messages, status, send } = useSupportChat();
 
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const submit = () => {
@@ -25,76 +24,55 @@ export default function Support() {
   };
 
   useEffect(() => {
-    window.scrollTo({
-      top: document.documentElement.scrollHeight,
-      behavior: 'smooth',
-    });
+    messagesRef.current?.scrollTo({ top: messagesRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages]);
 
   return (
     <div className={styles.container}>
-      <div className={styles.messages__area}>
-        <div className={clsx(styles.message__row, styles.other)}>
-          <span className={styles.message__sender}>Support</span>
-          <div className={styles.message__bubble}>
+      <header className={styles.header}>
+        <span className={styles.header__title}>Support</span>
+        <span className={styles.header__status}>
+          {status === 'connected' ? 'Online' : status === 'error' ? 'Unavailable' : 'Connecting...'}
+        </span>
+      </header>
+
+      <div ref={messagesRef} className={styles.messages}>
+        <div className={clsx(styles.message, styles.other)}>
+          <div className={styles.bubble}>
             {status === 'error' ? 'Support chat is unavailable right now. Please sign in again or try later.' : SUPPORT_GREETING}
           </div>
         </div>
-        {messages.map((msg, index) => {
-          const isMine = msg.sender === MessageSender.me;
-          const currentDay = getDayLabel(msg.timestamp);
-          const prevDay = index > 0 ? getDayLabel(messages[index - 1].timestamp) : null;
-          const showDateDivider = currentDay !== prevDay;
-
-          return (
-            <Fragment key={msg.id}>
-              {showDateDivider && (
-                <div className={styles.date__divider}>
-                  <span className={styles.date__badge}>{currentDay}</span>
-                </div>
-              )}
-              <div
-                className={clsx(styles.message__row, {
-                  [styles.self]: isMine,
-                  [styles.other]: !isMine,
-                })}
-              >
-                {!isMine && (
-                  <span className={styles.message__sender}>{msg.senderName || 'Support'}</span>
-                )}
-                <div className={styles.message__bubble}>{msg.text}</div>
-                <span className={styles.message__time}>
-                  {formatMessageTime(msg.timestamp)}
-                </span>
-              </div>
-            </Fragment>
-          );
-        })}
-        <div ref={messagesEndRef} />
-      </div>
-      <div className={styles.input__card__container}>
-        <div className={styles.input__card}>
-          <div className={styles.textarea__wrapper}>
-            <textarea
-              rows={1}
-              ref={textareaRef}
-              value={inputText}
-              className={styles.textarea}
-              onInput={handleTextareaInput}
-              placeholder="Type a message..."
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={(e) => handleKeyDown(e, () => submit())}
-            />
+        {messages.map((msg) => (
+          <div
+            key={msg.id}
+            className={clsx(styles.message, msg.sender === MessageSender.me ? styles.self : styles.other)}
+          >
+            <div className={styles.bubble}>{msg.text}</div>
+            <span className={styles.message__time}>{formatMessageTime(msg.timestamp)}</span>
           </div>
-          <IconButton
-            cursor={Cursor.pointer}
-            aria-label="Send message"
-            icon={<IoSend size={16} />}
-            disabled={!inputText.trim() || status !== 'connected'}
-            variant={IconButtonBackground.primary}
-            onClick={() => submit()}
-          />
-        </div>
+        ))}
+      </div>
+
+      <div className={styles.composer}>
+        <textarea
+          rows={1}
+          ref={textareaRef}
+          value={inputText}
+          className={styles.textarea}
+          onInput={handleTextareaInput}
+          placeholder="Type a message..."
+          onChange={(e) => setInputText(e.target.value)}
+          onKeyDown={(e) => handleKeyDown(e, submit)}
+        />
+        <button
+          type="button"
+          onClick={submit}
+          className={styles.send}
+          aria-label="Send message"
+          disabled={!inputText.trim() || status !== 'connected'}
+        >
+          <IoSend size={16} />
+        </button>
       </div>
     </div>
   );
