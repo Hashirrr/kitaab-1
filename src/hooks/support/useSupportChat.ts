@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '@/hooks/axios';
 import { getMe } from '@/hooks/auth/api';
 import { ENDPOINTS } from '@/constants/endpoints';
-import { decryptValue } from '@/utils/encryption';
 import { MessageSender } from '@/constants/enums';
 import { ChatMessage } from '@/app/support/interface';
 
@@ -36,7 +35,6 @@ export function useSupportChat() {
     const connect = async () => {
       try {
         const me = await getMe();
-        const name = await decryptValue(me.full_name);
         if (cancelled) return;
 
         realtime = new Ably.Realtime({
@@ -71,7 +69,7 @@ export function useSupportChat() {
           const payload: ChatPayload = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, text, ts: Date.now() };
           await Promise.all([
             chat.publish('message', payload),
-            inbox.publish('message', { ...payload, userId: me.id, name, email: me.email })
+            inbox.publish('message', { ...payload, userId: me.id })
           ]);
         };
         if (!cancelled) setStatus('connected');
