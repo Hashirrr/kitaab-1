@@ -1,6 +1,7 @@
 export const ENDPOINTS = {
   get_me: '/users/me',
   support_token: '/support/token',
+  support_messages: '/support/messages',
   track_visitor: '/visitors/track',
   login: '/auth/login',
   signup: '/auth/signup',

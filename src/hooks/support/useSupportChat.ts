@@ -1,32 +1,40 @@
 import * as Ably from 'ably';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api from '@/hooks/axios';
 import { getMe } from '@/hooks/auth/api';
 import { ENDPOINTS } from '@/constants/endpoints';
 import { MessageSender } from '@/constants/enums';
 import { ChatMessage } from '@/app/support/interface';
 
-// Chat protocol (shared with the backoffice Support tab, no database involved):
-//   support:inbox          users (publish only) send "message" here so support can discover conversations.
-//   support:chat:{userId}  one channel per user. The user publishes "message" (own history),
-//                          support publishes "reply". Ably history (rewind) restores the thread.
-// Enable "Persist all messages" for the `support` namespace in the Ably dashboard,
-// otherwise Ably keeps history for only about two minutes.
+// Messages are saved by the backend (POST /support/messages) and delivered live over Ably.
+// The browser only listens: its token cannot publish.
+//   support:chat:{userId}  "message" (this user) and "reply" (support), data { id, text, ts }
 export type SupportStatus = 'connecting' | 'connected' | 'error';
 
-const INBOX_CHANNEL = 'support:inbox';
-const HISTORY_LIMIT = '100';
-
-interface ChatPayload {
+interface ApiMessage {
   id: string;
   text: string;
   ts: number;
+  from_support: boolean;
 }
+
+const toChatMessage = ({ id, text, ts, from_support }: ApiMessage): ChatMessage => ({
+  id,
+  text,
+  timestamp: ts,
+  senderName: from_support ? 'Support' : undefined,
+  sender: from_support ? MessageSender.other : MessageSender.me
+});
+
+const merge = (previous: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] => {
+  const known = new Set(previous.map((message) => message.id));
+  const fresh = incoming.filter((message) => !known.has(message.id));
+  return fresh.length ? [...previous, ...fresh].sort((a, b) => a.timestamp - b.timestamp) : previous;
+};
 
 export function useSupportChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [status, setStatus] = useState<SupportStatus>('connecting');
-  const sendRef = useRef<((text: string) => Promise<void>) | null>(null);
 
   useEffect(() => {
     let realtime: Ably.Realtime | null = null;
@@ -34,11 +42,15 @@ export function useSupportChat() {
 
     const connect = async () => {
       try {
-        const me = await getMe();
+        const [me, history] = await Promise.all([
+          getMe(),
+          api.get<ApiMessage[]>(ENDPOINTS.support_messages).then((response) => response.data)
+        ]);
         if (cancelled) return;
+        setMessages((previous) => merge(previous, history.map(toChatMessage)));
 
         realtime = new Ably.Realtime({
-          // Short-lived token from the backend; it only allows this user's own chat channel.
+          // Short-lived token from the backend; it only lets this user listen to their own chat channel.
           authCallback: (_params, callback) => {
             api.get<{ token_request: Ably.TokenRequest }>(ENDPOINTS.support_token)
               .then((response) => callback(null, response.data.token_request))
@@ -49,29 +61,11 @@ export function useSupportChat() {
           }
         });
         realtime.connection.on('failed', () => { if (!cancelled) setStatus('error'); });
-        const chat = realtime.channels.get(`support:chat:${me.id}`, { params: { rewind: HISTORY_LIMIT } });
-        const inbox = realtime.channels.get(INBOX_CHANNEL);
-
-        await chat.subscribe((message) => {
+        await realtime.channels.get(`support:chat:${me.id}`).subscribe((message) => {
           if (message.name !== 'message' && message.name !== 'reply') return;
-          const data = message.data as ChatPayload;
-          const mine = message.name === 'message';
-          setMessages((previous) => previous.some((item) => item.id === data.id) ? previous : [...previous, {
-            id: data.id,
-            text: data.text,
-            timestamp: data.ts,
-            senderName: mine ? undefined : 'Support',
-            sender: mine ? MessageSender.me : MessageSender.other
-          }].sort((a, b) => a.timestamp - b.timestamp));
+          const { id, text, ts } = message.data as { id: string; text: string; ts: number };
+          setMessages((previous) => merge(previous, [toChatMessage({ id, text, ts, from_support: message.name === 'reply' })]));
         });
-
-        sendRef.current = async (text: string) => {
-          const payload: ChatPayload = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, text, ts: Date.now() };
-          await Promise.all([
-            chat.publish('message', payload),
-            inbox.publish('message', { ...payload, userId: me.id })
-          ]);
-        };
         if (!cancelled) setStatus('connected');
       } catch {
         if (!cancelled) setStatus('error');
@@ -81,14 +75,15 @@ export function useSupportChat() {
     connect();
     return () => {
       cancelled = true;
-      sendRef.current = null;
       if (realtime && realtime.connection.state !== 'closed') realtime.close();
     };
   }, []);
 
   const send = useCallback(async (text: string) => {
     const trimmed = text.trim();
-    if (trimmed && sendRef.current) await sendRef.current(trimmed);
+    if (!trimmed) return;
+    const { data } = await api.post<ApiMessage>(ENDPOINTS.support_messages, { message: trimmed });
+    setMessages((previous) => merge(previous, [toChatMessage(data)]));
   }, []);
 
   return { messages, status, send };
