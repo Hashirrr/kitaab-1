@@ -1,5 +1,7 @@
 export const ENDPOINTS = {
   get_me: '/users/me',
+  notifications: '/notifications',
+  notification_dismiss: (id: string) => `/notifications/${id}/dismiss`,
   support_token: '/support/token',
   support_messages: '/support/messages',
   track_visitor: '/visitors/track',

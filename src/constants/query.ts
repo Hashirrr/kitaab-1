@@ -4,6 +4,7 @@ export const QUERY = {
   range: 'range',
   create: 'create',
   scales: 'scales',
+  notifications: 'notifications',
   detail: 'detail',
   update: 'update',
   records: 'records',

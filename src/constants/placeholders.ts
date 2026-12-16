@@ -105,5 +105,10 @@ export const PLACEHOLDERS = {
   ERROR_NO_SCALE_SELECTED: 'Please select at least one scale to display chart data.',
   ERROR_NO_SUB_DEED_AND_SCALE_SELECTED: 'Please select at least one sub-deed and one scale to display chart data.',
   NO_NOTIFICATIONS_TITLE: 'No notifications to show',
-  NO_NOTIFICATIONS_DESCRIPTION: 'All the notifications will be shown here.'
+  NO_NOTIFICATIONS_DESCRIPTION: 'All the notifications will be shown here.',
+  NOTIFICATION_ADD_DEED_CTA: 'Add to My Deeds',
+  NOTIFICATION_DISMISS_CTA: 'Dismiss',
+  NOTIFICATION_ADDING: 'Adding…',
+  NOTIFICATION_DEED_ADDED: 'added to your deeds.',
+  NOTIFICATION_DEED_ADD_FAILED: 'Could not add this deed. Please try again.'
 };
