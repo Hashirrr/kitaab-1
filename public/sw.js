@@ -20,7 +20,10 @@ self.addEventListener('push', (event) => {
       actions,
       data: { url },
       icon: '/icons/icon-192x192.png',
-      badge: '/icons/icon-72x72.png'
+      // Android draws the small status-bar icon from transparency only, so this is a white logo on a transparent background.
+      badge: '/icons/badge-96x96.png',
+      // Android pops a banner up for notifications that make a sound or vibrate; without this they only reach the status bar.
+      vibrate: [200, 100, 200]
     })
   );
 });
