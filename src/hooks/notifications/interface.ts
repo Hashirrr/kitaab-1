@@ -8,6 +8,8 @@ export interface RecommendedItem {
 export interface DeedRecommendationData {
   key: string;
   category: 'hasanaat' | 'saiyyiaat';
+  // Optional wording for the two rows on the card, e.g. { children: 'Daily prayers', scale: 'Track each prayer as' }.
+  labels?: { children?: string; scale?: string };
   deed: {
     name: string;
     description?: string;

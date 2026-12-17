@@ -4,11 +4,20 @@ import { createScales, updateScaleType } from '../scales/api';
 import { createDeed, deleteDeed, getDeeds } from '../deeds/api';
 import { DeedRecommendationData, NotificationItem } from './interface';
 
-const { notifications, notification_dismiss } = ENDPOINTS;
+const { notifications, notification_dismiss, notifications_read_all, notifications_unread_count } = ENDPOINTS;
 
 export const getNotifications = async (): Promise<NotificationItem[]> => {
   const { data } = await axios.get<NotificationItem[]>(notifications);
   return data;
+};
+
+export const getUnreadCount = async (): Promise<number> => {
+  const { data } = await axios.get<{ count: number }>(notifications_unread_count);
+  return data.count;
+};
+
+export const markAllNotificationsRead = async (): Promise<void> => {
+  await axios.patch(notifications_read_all);
 };
 
 // Dismissing removes it from the list. The server keeps the row so it is not recommended again.

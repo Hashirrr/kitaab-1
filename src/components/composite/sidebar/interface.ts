@@ -4,6 +4,7 @@ export interface sidebarItemProps {
   text: string;
   href: string;
   logo: ReactNode;
+  badge?: number;
 };
 
 export interface HeaderProps {

@@ -32,3 +32,27 @@
 .text {
   font-size: 12px;
 }
+
+.logo {
+  display: flex;
+  position: relative;
+}
+
+.badge {
+  top: -8px;
+  right: -12px;
+  min-width: 16px;
+  height: 16px;
+  display: flex;
+  font-size: 10px;
+  padding: 0 4px;
+  font-weight: 700;
+  position: absolute;
+  color: var(--foreground-2);
+  border-radius: 8px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  background: var(--background-1);
+  box-shadow: 0 0 0 2px var(--background-3);
+}

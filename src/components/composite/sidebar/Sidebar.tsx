@@ -14,6 +14,7 @@ import { setSidebarExpanded } from '@/store/slices/uiSlice';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { selectSidebarExpanded } from '@/store/slices/selectors';
 import Hamburger from '@/components/primitive/hamburger/Hamburger';
+import { useGetUnreadCount } from '@/hooks/notifications/hook';
 
 const Header = ({ alt }: HeaderProps) => {
   return (
@@ -41,12 +42,14 @@ const Header = ({ alt }: HeaderProps) => {
 
 export default function Sidebar() {
   const dispatch = useAppDispatch();
+  const { data: unreadCount } = useGetUnreadCount();
   const sidebarExpanded = useAppSelector(selectSidebarExpanded);
   const {
     KITAAB_LOGO_ALT,
     SIDEBAR_BTN_SETTINGS,
     SIDEBAR_NAV_ARIA_LABEL,
-    SIDEBAR_BTN_HREF_SETTINGS
+    SIDEBAR_BTN_HREF_SETTINGS,
+    SIDEBAR_LI_HREF_NOTIFICATIONS
   } = PLACEHOLDERS;
 
   return (
@@ -77,6 +80,7 @@ export default function Sidebar() {
                   text={item.text}
                   logo={item.logo}
                   href={item.href}
+                  badge={item.href === SIDEBAR_LI_HREF_NOTIFICATIONS ? unreadCount : 0}
                 />
               </li>
             ))}
