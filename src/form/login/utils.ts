@@ -4,6 +4,7 @@ import { AppDispatch } from '@/store';
 import { openSnackbar } from '@/store/slices/uiSlice';
 import { SnackbarVariant } from '@/constants/enums';
 import { PLACEHOLDERS } from '@/constants/placeholders';
+import { takeReturnPath } from '@/utils/session';
 import { LoginRequest, LoginResponse } from '@/hooks/auth/interface';
 import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
@@ -37,7 +38,7 @@ export const onLoginSubmit = async (values: LoginFormValues, login: (data: Login
     }
 
     resetForm?.();
-    router.push(PLACEHOLDERS.SIDEBAR_LI_HREF_DASHBOARD);
+    router.push(takeReturnPath() ?? PLACEHOLDERS.SIDEBAR_LI_HREF_DASHBOARD);
   } catch (err: unknown) {
     const errorResponse = err as { response?: { data?: { message?: string | string[] } } };
     const apiError = errorResponse?.response?.data?.message;

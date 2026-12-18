@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { LocalStorage } from '@/constants/enums';
-import { clearUserSession } from '@/utils/session';
+import { clearUserSession, rememberReturnPath } from '@/utils/session';
 import { ENDPOINTS } from '@/constants/endpoints';
 import { PLACEHOLDERS } from '@/constants/placeholders';
 
@@ -32,6 +32,7 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       if (typeof window !== UNDEFINED) {
+        rememberReturnPath();
         clearUserSession();
 
         if (!error.config?.url?.includes(ENDPOINTS.login) && window.location.pathname !== '/auth' && window.location.pathname !== '/') {

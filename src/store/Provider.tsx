@@ -8,7 +8,7 @@ import Modal from '@/components/primitive/modal/Modal';
 import { ViewportWatcher } from './slices/ViewportWatcher';
 import Snackbar from '@/components/primitive/snackbar/Snackbar';
 import { SnackbarVariant } from '@/constants/enums';
-import { clearUserSession } from '@/utils/session';
+import { clearUserSession, rememberReturnPath } from '@/utils/session';
 import { openSnackbar } from './slices/uiSlice';
 import { MASTER_KEY_MISSING } from '@/utils/encryption';
 import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -19,6 +19,7 @@ const queryClient = new QueryClient({
     onError: (error) => {
       if (error.message !== MASTER_KEY_MISSING) return;
       store.dispatch(openSnackbar({ message: MASTER_KEY_MISSING, variant: SnackbarVariant.error }));
+      rememberReturnPath();
       clearUserSession();
       setTimeout(() => window.location.assign('/auth'), 1500);
     }

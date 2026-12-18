@@ -88,6 +88,7 @@ export enum SessionStorage {
   deed_category = 'deed_category',
   session_id = 'session_id',
   pending_password = 'pending_password',
+  return_to = 'return_to',
   clicks = 'clicks',
   navigations = 'navigations'
 }

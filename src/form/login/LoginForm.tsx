@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useLogin } from '@/hooks/auth/hook';
 import { LoginFormProps } from './interface';
 import { useAppDispatch } from '@/store/hooks';
+import { takeReturnPath } from '@/utils/session';
 import { SnackbarVariant } from '@/constants/enums';
 import { openSnackbar } from '@/store/slices/uiSlice';
 import Input from '@/components/primitive/input/Input';
@@ -76,7 +77,7 @@ export default function LoginForm({ onSubmit, onGuestLogin, onForgotPassword, on
         email={pendingEmail}
         onSuccess={() => {
           setShowOtpScreen(false);
-          router.push('/dashboard');
+          router.push(takeReturnPath() ?? '/dashboard');
         }}
       />
     );
