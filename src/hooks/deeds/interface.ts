@@ -14,12 +14,20 @@ export interface DeedItem {
 
 export type GetHasanaatItemsResponse = DeedItem[];
 
+export interface CreateHasanaatChildPayload {
+  name: string;
+  description?: string;
+  display_order?: number;
+  hide_type?: 'none' | 'hide' | 'children';
+};
+
 export interface CreateHasanaatItemPayload {
   name: string;
   description?: string;
   display_order?: number;
   parent_deed_item_id: string | null;
-  children?: CreateHasanaatItemPayload[];
+  // The server rejects a parent_deed_item_id on nested children, so they cannot carry one.
+  children?: CreateHasanaatChildPayload[];
   hide_type?: 'none' | 'hide' | 'children';
 };
 

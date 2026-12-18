@@ -36,7 +36,6 @@ export const addRecommendedDeed = async ({ category, deed, scale }: DeedRecommen
     parent_deed_item_id: null,
     children: deed.children?.map((child, index) => ({
       name: child.name,
-      parent_deed_item_id: null,
       display_order: child.display_order ?? index + 1
     }))
   });

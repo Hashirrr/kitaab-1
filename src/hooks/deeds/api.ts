@@ -1,7 +1,7 @@
 import axios from '../axios';
 import { ENDPOINTS } from '@/constants/endpoints';
 import { decryptOptional, decryptValue, encryptOptional, encryptValue } from '@/utils/encryption';
-import { GetHasanaatItemsResponse, CreateHasanaatItemPayload, DeedItem, UpdateDeedPayload, UpdateDeedsDisplayOrderPayload } from './interface';
+import { GetHasanaatItemsResponse, CreateHasanaatItemPayload, CreateHasanaatChildPayload, DeedItem, UpdateDeedPayload, UpdateDeedsDisplayOrderPayload } from './interface';
 
 const {
   get_deeds,
@@ -18,11 +18,16 @@ const decryptDeedItem = async (item: DeedItem): Promise<DeedItem> => ({
   children: item.children ? await Promise.all(item.children.map(decryptDeedItem)) : item.children
 });
 
-const encryptDeedPayload = async (item: CreateHasanaatItemPayload): Promise<CreateHasanaatItemPayload> => ({
+const encryptDeedChild = async (item: CreateHasanaatChildPayload): Promise<CreateHasanaatChildPayload> => ({
   ...item,
   name: await encryptValue(item.name),
-  description: (await encryptOptional(item.description)) as string | undefined,
-  children: item.children ? await Promise.all(item.children.map(encryptDeedPayload)) : item.children
+  description: (await encryptOptional(item.description)) as string | undefined
+});
+
+const encryptDeedPayload = async (item: CreateHasanaatItemPayload): Promise<CreateHasanaatItemPayload> => ({
+  ...(await encryptDeedChild(item)),
+  parent_deed_item_id: item.parent_deed_item_id,
+  children: item.children ? await Promise.all(item.children.map(encryptDeedChild)) : item.children
 });
 
 export const getDeeds = async (type: string): Promise<GetHasanaatItemsResponse> => {
