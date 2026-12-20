@@ -5,6 +5,20 @@ import { DeedAddFormValues } from './interface';
 import { closeModal, incementOpenModalStep, setCurrentDeedId } from '@/store/slices/uiSlice';
 import { CreateHasanaatItemPayload, DeedItem, UpdateDeedPayload } from '@/hooks/deeds/interface';
 
+// The names this deed cannot take: the other deeds at its own level. A main deed is compared with the other main deeds,
+// and a sub deed with the other sub deeds under the same main deed. Only the browser can compare them, as names are encrypted.
+export const getTakenDeedNames = (modalType: string, step: number, deeds: DeedItem[], currentDeedId: string, currentDeed: DeedItem | undefined): string[] => {
+  if (modalType === ModalTypes.add_deed) {
+    if (step === 1) return deeds.map((deed) => deed.name);
+    const parent = (currentDeedId ? deeds.find((item) => item.deed_item_id === currentDeedId || item.children?.some((child) => child.deed_item_id === currentDeedId)) : undefined) ?? deeds.at(-1);
+    return (parent?.children ?? []).map((child) => child.name);
+  }
+
+  if (!currentDeed) return [];
+  const parent = deeds.find((item) => item.children?.some((child) => child.deed_item_id === currentDeed.deed_item_id));
+  return (parent?.children ?? deeds).filter((deed) => deed.deed_item_id !== currentDeed.deed_item_id).map((deed) => deed.name);
+};
+
 export const onSubmit = async (
   step: number,
   type: string,

@@ -1,26 +1,32 @@
 'use client';
 
 import clsx from 'clsx';
+import dayjs from 'dayjs';
 import { useEffect, useRef } from 'react';
 import { FaBell } from 'react-icons/fa';
 import PushPrompt from './PushPrompt';
+import NotificationSkeleton from './NotificationSkeleton';
 import styles from './notifications.module.css';
 import { PLACEHOLDERS } from '@/constants/placeholders';
 import { useAppDispatch } from '@/store/hooks';
 import { openSnackbar } from '@/store/slices/uiSlice';
 import Button from '@/components/primitive/button/Button';
-import { ButtonVariant, SnackbarVariant } from '@/constants/enums';
+import { ButtonVariant, DeedCategory, SnackbarVariant } from '@/constants/enums';
 import { DeedRecommendationData } from '@/hooks/notifications/interface';
-import { useAddRecommendedDeed, useDismissNotification, useGetNotifications, useMarkNotificationsRead } from '@/hooks/notifications/hook';
+import { useSameAsYesterday } from '@/hooks/records/hook';
+import { useAddRecommendedDeed, useDismissNotification, useGetNotifications, useMarkNotificationsRead, useOwnedDeeds } from '@/hooks/notifications/hook';
 
 export default function Notifications() {
   const dispatch = useAppDispatch();
   const { mutate: dismiss } = useDismissNotification();
+  const { mutate: copyYesterday, isPending: isCopying } = useSameAsYesterday();
   const { mutate: addDeed, variables, isPending } = useAddRecommendedDeed();
   const hasMarkedRead = useRef(false);
   const { mutate: markRead } = useMarkNotificationsRead();
   const { data: notifications, isSuccess, isError } = useGetNotifications();
   const hasUnread = !!notifications?.some((notification) => !notification.read_at);
+  const categories = [...new Set((notifications ?? []).flatMap((notification) => notification.type === 'deed_recommendation' ? [(notification.data as unknown as DeedRecommendationData).category] : []))];
+  const { isReady: isOwnedDeedsReady, hasDeed } = useOwnedDeeds(categories);
 
   // Opening the page marks what is listed as read, once per visit.
   useEffect(() => {
@@ -30,8 +36,18 @@ export default function Notifications() {
   }, [hasUnread, markRead]);
   const {
     NOTIFICATION_ADDING,
+    NOTIFICATION_ALREADY_ADDED_CTA,
+    NOTIFICATION_ALREADY_HAVE,
     NOTIFICATION_INCLUDES,
+    NOTIFICATION_DEED_TYPE,
     NOTIFICATION_BADGE_RECOMMENDATION,
+    NOTIFICATION_BADGE_REMINDER,
+    NOTIFICATION_SAME_AS_YESTERDAY_CTA,
+    NOTIFICATION_SAME_AS_YESTERDAY_COPYING,
+    SAME_AS_YESTERDAY_DONE,
+    SAME_AS_YESTERDAY_NOTHING,
+    SAME_AS_YESTERDAY_FAILED,
+    NOTIFICATION_REMINDER_DISMISS_CTA,
     NOTIFICATION_CUSTOM_NOTE,
     NOTIFICATION_DAILY_COUNT,
     NOTIFICATION_MEASURED_AS,
@@ -43,15 +59,25 @@ export default function Notifications() {
     NO_NOTIFICATIONS_DESCRIPTION
   } = PLACEHOLDERS;
 
+  const handleSameAsYesterday = (id: string) => {
+    copyYesterday(undefined, {
+      onSuccess: (copied) => {
+        dismiss(id);
+        dispatch(openSnackbar({ message: copied ? SAME_AS_YESTERDAY_DONE : SAME_AS_YESTERDAY_NOTHING, variant: SnackbarVariant.success }));
+      },
+      onError: () => dispatch(openSnackbar({ message: SAME_AS_YESTERDAY_FAILED, variant: SnackbarVariant.error }))
+    });
+  };
+
   const handleAdd = (id: string, data: DeedRecommendationData) => {
     addDeed({ id, data }, {
-      onSuccess: () => dispatch(openSnackbar({ message: `${data.deed.name} ${NOTIFICATION_DEED_ADDED}`, variant: SnackbarVariant.success })),
+      onSuccess: (wasAdded) => dispatch(openSnackbar({ message: `${data.deed.name} ${wasAdded ? NOTIFICATION_DEED_ADDED : NOTIFICATION_ALREADY_HAVE}`, variant: SnackbarVariant.success })),
       onError: () => dispatch(openSnackbar({ message: NOTIFICATION_DEED_ADD_FAILED, variant: SnackbarVariant.error }))
     });
   };
 
-  // Nothing is shown until the list has loaded, so the server and the browser render the same first paint.
-  if (!isSuccess && !isError) return <div className={styles.container} />;
+  // The placeholder is the same on the server and in the browser, so the first paint matches.
+  if (!isSuccess && !isError) return <NotificationSkeleton />;
 
   if (!notifications?.length) {
     return (
@@ -79,8 +105,10 @@ export default function Notifications() {
         {notifications.map((notification) => {
           const isAdding = isPending && variables?.id === notification.id;
           const recommendation = notification.type === 'deed_recommendation' ? (notification.data as unknown as DeedRecommendationData | null) : null;
+          const isReminder = notification.type === 'daily_reminder';
           const subDeeds = recommendation?.deed.children ?? [];
           const scales = recommendation?.scale.items ?? [];
+          const isAlreadyAdded = !!recommendation && hasDeed(recommendation.category, recommendation.deed.name);
 
           return (
             <li key={notification.id} className={styles.card}>
@@ -93,13 +121,16 @@ export default function Notifications() {
                   {recommendation && (
                     <span className={styles.badge}>{NOTIFICATION_BADGE_RECOMMENDATION}</span>
                   )}
+                  {isReminder && <span className={styles.badge}>{NOTIFICATION_BADGE_REMINDER}</span>}
                 </div>
                 {notification.description && <p className={styles.card__description}>{notification.description}</p>}
-                <hr className={styles.fading__line} />
+                {!isReminder && <hr className={styles.fading__line} />}
               </div>
 
               {recommendation && (
                 <dl className={styles.key__values}>
+                  <dt>{NOTIFICATION_DEED_TYPE}</dt>
+                  <dd><span className={styles.pill}>{recommendation.category === 'saiyyiaat' ? DeedCategory.sayyiaat : DeedCategory.hasanaat}</span></dd>
                   {!!subDeeds.length && <dt>{recommendation.labels?.children || NOTIFICATION_INCLUDES}</dt>}
                   {!!subDeeds.length && (
                     <dd>{subDeeds.map((item) => <span key={item.name} className={styles.pill}>{item.name}</span>)}</dd>
@@ -115,30 +146,67 @@ export default function Notifications() {
 
               <div className={styles.card__footer}>
                 {recommendation && <p className={styles.card__note}>{NOTIFICATION_CUSTOM_NOTE}</p>}
+                {isReminder && <time className={clsx(styles.badge, styles.card__date)} dateTime={notification.created_at}>{dayjs(notification.created_at).format('DD MMM YYYY')}</time>}
                 <div className={styles.card__actions}>
-                <Button
-                  shadow={false}
-                  type='button'
-                  disabled={isAdding}
-                  variant={ButtonVariant.secondary}
-                  className={clsx(styles.action, styles.action__secondary)}
-                  onClick={() => dismiss(notification.id)}
-                >
-                  {NOTIFICATION_DISMISS_CTA}
-                </Button>
-                {recommendation && (
+                {isReminder ? (
+                  <>
+                    <Button
+                      shadow={false}
+                      type='button'
+                      variant={ButtonVariant.secondary}
+                      className={clsx(styles.action, styles.action__secondary)}
+                      onClick={() => dismiss(notification.id)}
+                    >
+                      {NOTIFICATION_REMINDER_DISMISS_CTA}
+                    </Button>
+                    <Button
+                      shadow={false}
+                      type='button'
+                      variant={ButtonVariant.primary}
+                      className={clsx(styles.action, styles.action__primary)}
+                      disabled={isCopying}
+                      onClick={() => handleSameAsYesterday(notification.id)}
+                    >
+                      {isCopying ? NOTIFICATION_SAME_AS_YESTERDAY_COPYING : NOTIFICATION_SAME_AS_YESTERDAY_CTA}
+                    </Button>
+                  </>
+                ) : isAlreadyAdded ? (
                   <Button
                     shadow={false}
                     type='button'
-                    disabled={isAdding}
-                    variant={ButtonVariant.primary}
-                    className={clsx(styles.action, styles.action__primary)}
-                    onClick={() => handleAdd(notification.id, recommendation)}
+                    variant={ButtonVariant.secondary}
+                    onClick={() => dismiss(notification.id)}
+                    className={clsx(styles.action, styles.action__secondary)}
                   >
-                    {isAdding ? NOTIFICATION_ADDING : NOTIFICATION_ADD_DEED_CTA}
+                    {NOTIFICATION_ALREADY_ADDED_CTA}
                   </Button>
+                ) : (
+                  <>
+                    <Button
+                      shadow={false}
+                      type='button'
+                      disabled={isAdding}
+                      variant={ButtonVariant.secondary}
+                      className={clsx(styles.action, styles.action__secondary)}
+                      onClick={() => dismiss(notification.id)}
+                    >
+                      {NOTIFICATION_DISMISS_CTA}
+                    </Button>
+                    {recommendation && (
+                      <Button
+                        shadow={false}
+                        type='button'
+                        disabled={isAdding || !isOwnedDeedsReady(recommendation.category)}
+                        variant={ButtonVariant.primary}
+                        className={clsx(styles.action, styles.action__primary)}
+                        onClick={() => handleAdd(notification.id, recommendation)}
+                      >
+                        {isAdding ? NOTIFICATION_ADDING : NOTIFICATION_ADD_DEED_CTA}
+                      </Button>
+                    )}
+                  </>
                 )}
-              </div>
+                </div>
               </div>
             </li>
           );

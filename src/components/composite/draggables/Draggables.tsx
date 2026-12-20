@@ -8,15 +8,12 @@ import { getDeedIds } from '@/app/deeds/utils';
 import { PLACEHOLDERS } from '@/constants/placeholders';
 import { restrictToWindowEdges } from '@dnd-kit/modifiers';
 import { DeedIdsInterface, DraggablesProps } from './interface';
-import { getSkeletonCardsNumber, handleDragEnd } from './utils';
-import { useIsMobile, useIsTablet } from '@/store/slices/utils';
+import { handleDragEnd } from './utils';
 import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable';
 import { useGetDeeds, useUpdateDeedsDisplayOrder } from '@/hooks/deeds/hook';
 import { DndContext, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
 
 export default function Draggables({ deedsData, variant }: DraggablesProps) {
-  const isMobile = useIsMobile();
-  const isTablet = useIsTablet();
   const { STEPPER_NO_DEEDS } = PLACEHOLDERS;
   const [mounted, setMounted] = useState(false);
   const { isPending: isGetDeedsPending } = useGetDeeds();
@@ -42,7 +39,8 @@ export default function Draggables({ deedsData, variant }: DraggablesProps) {
   if (!mounted || isGetDeedsPending) {
     return (
       <div className={styles.container}>
-        <div className={styles.grid}>
+        {/* Three cards are always drawn and the CSS hides the extra ones, so the count is right on the very first paint. */}
+        <div className={`${styles.grid} ${styles.skeleton__grid}`}>
           {Array.from({ length: 3 }).map((_, i) => (
             <SkeletonCard key={i} />
           ))}

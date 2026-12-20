@@ -6,6 +6,8 @@
   gap: 16px;
   display: grid;
   padding: 10px 10px 0 16px;
+  /* Every row is as tall as the tallest card, so an Add card that wraps onto a row of its own is not shorter than the scales. */
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(3, 1fr);
 }
 

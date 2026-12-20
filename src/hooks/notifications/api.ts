@@ -1,5 +1,6 @@
 import axios from '../axios';
 import { ENDPOINTS } from '@/constants/endpoints';
+import { normalizeDeedName } from '@/utils/deedname';
 import { createScales, updateScaleType } from '../scales/api';
 import { createDeed, deleteDeed, getDeeds } from '../deeds/api';
 import { DeedRecommendationData, NotificationItem } from './interface';
@@ -27,13 +28,19 @@ export const dismissNotification = async (id: string): Promise<void> => {
 
 // Names are encrypted in the browser, so the server cannot create the deed itself.
 // The deed is created as the Add Deed form does it, then its type and scale are set on the new root deed.
-export const addRecommendedDeed = async ({ category, deed, scale }: DeedRecommendationData): Promise<void> => {
-  const existingIds = new Set((await getDeeds(category)).map((item) => item.deed_item_id));
+// Returns false, and creates nothing, when the user already has a deed with this name.
+export const addRecommendedDeed = async ({ category, deed, scale }: DeedRecommendationData): Promise<boolean> => {
+  const existing = await getDeeds(category);
+  if (existing.some((item) => normalizeDeedName(item.name) === normalizeDeedName(deed.name))) return false;
+  const existingIds = new Set(existing.map((item) => item.deed_item_id));
+  // Each deed needs its own position, as in the Add Deed form. Without one the server uses 0, which another deed may already hold.
+  const nextOrder = existing.reduce((max, item) => Math.max(max, Number(item.display_order || 0)), 0) + 1;
 
   await createDeed(category, {
     name: deed.name,
     description: deed.description,
     parent_deed_item_id: null,
+    display_order: nextOrder,
     children: deed.children?.map((child, index) => ({
       name: child.name,
       display_order: child.display_order ?? index + 1
@@ -57,4 +64,6 @@ export const addRecommendedDeed = async ({ category, deed, scale }: DeedRecommen
     await deleteDeed(created.deed_item_id, category).catch(() => undefined);
     throw error;
   }
+
+  return true;
 };

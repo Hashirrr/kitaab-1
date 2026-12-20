@@ -12,13 +12,16 @@ self.addEventListener('push', (event) => {
   }
 
   const { title = 'Kitaab', body = '', url = '/notifications', tag, actions = [] } = payload;
+  // A button may carry its own page; the browser only needs its name and label.
+  const actionUrls = {};
+  actions.forEach((action) => { if (action.url) actionUrls[action.action] = action.url; });
 
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       tag,
-      actions,
-      data: { url },
+      actions: actions.map(({ action, title: label }) => ({ action, title: label })),
+      data: { url, actionUrls },
       icon: '/icons/icon-192x192.png',
       // Android draws the small status-bar icon from transparency only, so this is a white logo on a transparent background.
       badge: '/icons/badge-96x96.png',
@@ -28,10 +31,14 @@ self.addEventListener('push', (event) => {
   );
 });
 
-// Tapping the notification, or its "View Notifications" button, opens the app on the page in the payload.
+// Tapping the notification opens the app on the page in the payload. A button with its own page opens that one instead,
+// and the button named "dismiss" only closes the notification.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const requested = new URL((event.notification.data && event.notification.data.url) || '/notifications', self.location.origin);
+  if (event.action === 'dismiss') return;
+  const data = event.notification.data || {};
+  const path = (event.action && data.actionUrls && data.actionUrls[event.action]) || data.url || '/notifications';
+  const requested = new URL(path, self.location.origin);
   // Only ever open Kitaab itself.
   const target = (requested.origin === self.location.origin ? requested : new URL('/notifications', self.location.origin)).href;
 

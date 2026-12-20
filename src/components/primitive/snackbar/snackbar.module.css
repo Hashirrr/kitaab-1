@@ -70,3 +70,24 @@
     transform: translate(-50%, 0);
   }
 }
+
+/* Tablet and desktop: the snackbar sits in the bottom right corner instead of the centre. */
+@media (min-width: 769px) {
+  .snackbar {
+    left: auto;
+    right: 24px;
+    transform: none;
+    animation-name: slideUpRight;
+  }
+}
+
+@keyframes slideUpRight {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

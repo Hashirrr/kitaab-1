@@ -50,6 +50,10 @@
   margin: 0 auto;
 }
 
+.btn__wrapper {
+  display: flex;
+}
+
 .primary__btn, .secondary__btn {
   width: 100px;
   height: 30px;

@@ -5,11 +5,20 @@ import RecordCards from './RecordCards';
 import { getLatestDate, handleDateChange, handleSaveSuccess } from './utils';
 import { DeedItem } from '@/hooks/deeds/interface';
 import { useGetDeeds } from '@/hooks/deeds/hook';
-import { useGetRecordsRange } from '@/hooks/records/hook';
+import { useAppDispatch } from '@/store/hooks';
+import { openSnackbar } from '@/store/slices/uiSlice';
+import { SnackbarVariant } from '@/constants/enums';
+import { PLACEHOLDERS } from '@/constants/placeholders';
+import { useGetRecordsRange, useSameAsYesterday } from '@/hooks/records/hook';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Calendar from '@/components/composite/calendar/Calendar';
 
+const SAME_AS_YESTERDAY_PARAM = 'same_as_yesterday';
+
 export default function Records() {
+  const dispatch = useAppDispatch();
+  const hasRunSameAsYesterday = useRef(false);
+  const { mutate: copyYesterday } = useSameAsYesterday();
   const { data: deeds, isPending: isDeedsPending } = useGetDeeds();
 
   const startDate = useMemo(() => {
@@ -48,6 +57,23 @@ export default function Records() {
       setSelectedDate(dayjs(latestRecordedDate).toDate());
     }
   }, [latestRecordedDate, isInitialLoading]);
+
+  // The "Same as yesterday" button on the reminder push opens this page with the flag in the address.
+  // It runs here, once, because the user is signed in here; the flag is then removed so a refresh does not repeat it.
+  useEffect(() => {
+    if (hasRunSameAsYesterday.current || new URLSearchParams(window.location.search).get(SAME_AS_YESTERDAY_PARAM) !== '1') return;
+    hasRunSameAsYesterday.current = true;
+    window.history.replaceState(null, '', window.location.pathname);
+    const { SAME_AS_YESTERDAY_DONE, SAME_AS_YESTERDAY_NOTHING, SAME_AS_YESTERDAY_FAILED } = PLACEHOLDERS;
+    copyYesterday(undefined, {
+      onSuccess: (copied) => {
+        isInitializedRef.current = true;
+        setSelectedDate(dayjs().toDate());
+        dispatch(openSnackbar({ message: copied ? SAME_AS_YESTERDAY_DONE : SAME_AS_YESTERDAY_NOTHING, variant: SnackbarVariant.success }));
+      },
+      onError: () => dispatch(openSnackbar({ message: SAME_AS_YESTERDAY_FAILED, variant: SnackbarVariant.error }))
+    });
+  }, [copyYesterday, dispatch]);
 
   return (
     <>

@@ -8,6 +8,7 @@ export interface DeedAddFormValues {
 
 export interface DeedAddFormProps {
   modalType: string;
+  takenNames: string[];
   currentDeed: DeedItem | undefined;
   onSubmit: (
     values: DeedAddFormValues,

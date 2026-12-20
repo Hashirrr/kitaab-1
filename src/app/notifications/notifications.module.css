@@ -264,6 +264,26 @@
   color: var(--foreground-3);
 }
 
+/* Same row as the buttons, with its bottom edge level with theirs. */
+.card__date {
+  align-self: flex-end;
+}
+
+/* On a phone the narrower buttons leave room for the date on the same row. */
+@media (max-width: 480px) {
+  .card__footer:has(> .card__date) {
+    column-gap: 8px;
+  }
+
+  .card__date ~ .card__actions {
+    gap: 8px;
+  }
+
+  .card__date ~ .card__actions .action {
+    width: 104px;
+  }
+}
+
 @media (max-width: 480px) {
   .key__values {
     gap: 6px;

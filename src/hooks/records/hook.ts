@@ -1,6 +1,6 @@
 import { QUERY } from '@/constants/query';
 import { CreateRecordsPayload } from './interface';
-import { createRecords, getRecordsByDate, getRecordsRange } from './api';
+import { copyYesterdayRecords, createRecords, getRecordsByDate, getRecordsRange } from './api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 const { records, create, range, deeds } = QUERY;
@@ -33,6 +33,21 @@ export const useCreateRecords = () => {
         queryClient.invalidateQueries({ queryKey: [deeds] }),
         queryClient.invalidateQueries({ queryKey: [records, range] }),
         ...dates.map((d) => queryClient.invalidateQueries({ queryKey: [records, d] }))
+      ]);
+    }
+  });
+};
+
+export const useSameAsYesterday = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: [records, 'same-as-yesterday'],
+    mutationFn: copyYesterdayRecords,
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: [deeds] }),
+        queryClient.invalidateQueries({ queryKey: [records] })
       ]);
     }
   });

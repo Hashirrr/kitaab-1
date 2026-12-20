@@ -1,6 +1,6 @@
 .tooltip {
   padding: 8px;
-  z-index: 1000;
+  z-index: 10000;
   font-size: 12px;
   font-weight: 500;
   max-width: 350px;

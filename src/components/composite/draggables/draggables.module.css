@@ -24,6 +24,10 @@
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .skeleton__grid > :nth-child(3) {
+    display: none;
+  }
   
   .no__data {
     text-align: center;
@@ -34,6 +38,10 @@
 @media (max-width: 768px) {
   .grid {
     grid-template-columns: repeat(1, 1fr);
+  }
+
+  .skeleton__grid > :nth-child(2) {
+    display: none;
   }
   
   .no__data {

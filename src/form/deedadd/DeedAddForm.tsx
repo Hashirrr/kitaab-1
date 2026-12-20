@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { onSubmit } from './utils';
+import { getTakenDeedNames, onSubmit } from './utils';
 import { FormikHelpers } from 'formik';
 import styles from './deedadd.module.css';
 import useDeedAddForm from './useDeedAddForm';
@@ -34,11 +34,13 @@ export default function DeedAddForm() {
   const deedCategoryType = DeedCategoryApi[deedCategory];
   const { mutateAsync: updateDeed, isPending: isUpdateDeedPending } = useUpdateDeed();
   const currentDeed = getDeeds?.flatMap(deed => [deed, ...(deed.children ?? [])]).find(deed => deed.deed_item_id === currentDeedID);
+  const takenNames = getTakenDeedNames(modalType, step, getDeeds ?? [], currentDeedID, currentDeed);
   const formik = useDeedAddForm({
     onSubmit: (values: DeedAddFormValues, helpers: FormikHelpers<DeedAddFormValues>) =>
       onSubmit(step, modalType, helpers.resetForm, dispatch, currentDeedID, deedCategoryType, values, getDeeds!, createDeed, updateDeed),
     modalType,
-    currentDeed
+    currentDeed,
+    takenNames
   });
 
   const { registerForm, unregisterForm } = useFormContext();

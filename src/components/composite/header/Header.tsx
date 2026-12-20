@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import styles from './header.module.css';
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { toggleTheme } from '@/store/slices/utils';
-import { getPageTitle, isNestedRoute } from './utils';
+import { getPageTitle, isNestedRoute, showsCategorySwitch } from './utils';
 import { usePathname, useRouter } from 'next/navigation';
 import { setDeedCategory } from '@/store/slices/uiSlice';
 import { MdDarkMode, MdLightMode } from 'react-icons/md';
@@ -38,16 +38,18 @@ export default function Header() {
         icon={<FaArrowLeftLong size={12} />}
       />}
       <h2 className={styles.page__name}>{pageTitle}</h2>
-      <button className={clsx(styles.hasanaat__saiyyiaat, {
-        [styles.flipped]: !isHasanaat
-      })}
-        onClick={() => dispatch(setDeedCategory(isHasanaat ? DeedCategory.sayyiaat : DeedCategory.hasanaat))}
-      >
-        <div className={clsx(styles.inner, { [styles.animate]: mounted })}>
-          <p className={styles.front}>{DeedCategory.hasanaat}</p>
-          <p className={styles.back}>{DeedCategory.sayyiaat}</p>
-        </div>
-      </button>
+      {showsCategorySwitch(pathname) && (
+        <button className={clsx(styles.hasanaat__saiyyiaat, {
+          [styles.flipped]: !isHasanaat
+        })}
+          onClick={() => dispatch(setDeedCategory(isHasanaat ? DeedCategory.sayyiaat : DeedCategory.hasanaat))}
+        >
+          <div className={clsx(styles.inner, { [styles.animate]: mounted })}>
+            <p className={styles.front}>{DeedCategory.hasanaat}</p>
+            <p className={styles.back}>{DeedCategory.sayyiaat}</p>
+          </div>
+        </button>
+      )}
       <IconButton
         shadow
         cursor={Cursor.pointer}
