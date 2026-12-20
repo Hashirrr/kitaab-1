@@ -146,7 +146,7 @@ export default function Notifications() {
 
               <div className={styles.card__footer}>
                 {recommendation && <p className={styles.card__note}>{NOTIFICATION_CUSTOM_NOTE}</p>}
-                {isReminder && <time className={clsx(styles.badge, styles.card__date)} dateTime={notification.created_at}>{dayjs(notification.created_at).format('DD MMM YYYY')}</time>}
+                {isReminder && <time className={clsx(styles.badge, styles.card__date)} dateTime={notification.created_at}><span className={styles.date__long}>{dayjs(notification.created_at).format('DD MMM YYYY')}</span><span className={styles.date__short}>{dayjs(notification.created_at).format('DD-MM-YY')}</span></time>}
                 <div className={styles.card__actions}>
                 {isReminder ? (
                   <>

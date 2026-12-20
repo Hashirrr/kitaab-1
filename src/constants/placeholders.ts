@@ -121,7 +121,7 @@ export const PLACEHOLDERS = {
   NOTIFICATION_MEASURED_AS: 'Track each as',
   NOTIFICATION_BADGE_RECOMMENDATION: 'Deed Recommendation',
   NOTIFICATION_BADGE_REMINDER: 'Daily Reminder',
-  NOTIFICATION_SAME_AS_YESTERDAY_CTA: 'Same as yesterday',
+  NOTIFICATION_SAME_AS_YESTERDAY_CTA: 'Same as Yesterday',
   NOTIFICATION_SAME_AS_YESTERDAY_COPYING: 'Copying...',
   SAME_AS_YESTERDAY_DONE: 'Yesterday\'s records were added to today.',
   SAME_AS_YESTERDAY_NOTHING: 'Nothing to copy: yesterday has no records, or today is already recorded.',

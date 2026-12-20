@@ -96,6 +96,14 @@
   flex-direction: column;
 }
 
+.skeleton__header {
+  gap: 8px;
+}
+
+.skeleton__footer {
+  margin-top: 12px;
+}
+
 .card__top {
   gap: 12px;
   display: flex;
@@ -269,18 +277,26 @@
   align-self: flex-end;
 }
 
-/* On a phone the narrower buttons leave room for the date on the same row. */
+.date__short {
+  display: none;
+}
+
+/* On a phone the short date and a tighter gap leave room for it beside the full-size buttons. */
 @media (max-width: 480px) {
   .card__footer:has(> .card__date) {
     column-gap: 8px;
   }
 
   .card__date ~ .card__actions {
-    gap: 8px;
+    gap: 6px;
   }
 
-  .card__date ~ .card__actions .action {
-    width: 104px;
+  .date__long {
+    display: none;
+  }
+
+  .date__short {
+    display: inline;
   }
 }
 
