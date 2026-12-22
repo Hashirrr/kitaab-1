@@ -11,7 +11,7 @@ self.addEventListener('push', (event) => {
     payload = { body: event.data ? event.data.text() : '' };
   }
 
-  const { title = 'Kitaab', body = '', url = '/notifications', tag, actions = [], quick_action: quickAction } = payload;
+  const { title = 'Kitaab', body = '', url = '/notifications', tag, actions = [], quick_action: quickAction, quick_reply: quickReply } = payload;
   // A button may carry its own page; the browser only needs its name and label.
   const actionUrls = {};
   actions.forEach((action) => { if (action.url) actionUrls[action.action] = action.url; });
@@ -20,8 +20,8 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(title, {
       body,
       tag,
-      actions: actions.map(({ action, title: label }) => ({ action, title: label })),
-      data: { url, actionUrls, quickAction },
+      actions: actions.map(({ action, title: label, type, placeholder }) => ({ action, title: label, ...(type && { type }), ...(placeholder && { placeholder }) })),
+      data: { url, actionUrls, quickAction, quickReply },
       icon: '/icons/icon-192x192.png',
       // Android draws the small status-bar icon from transparency only, so this is a white logo on a transparent background.
       badge: '/icons/badge-96x96.png',
@@ -69,12 +69,45 @@ const runQuickAction = async ({ endpoint, token }) => {
   return false;
 };
 
+// Answers a support message without opening the app: the token that came inside the push is the proof.
+// Returns false when it could not reach the server, so the caller can open the chat instead.
+const runQuickReply = async ({ endpoint, token }, message) => {
+  let response;
+  try {
+    response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, message }) });
+  } catch {
+    return false;
+  }
+  if (response.ok) {
+    await showResult('Your reply was sent to Support.');
+    return true;
+  }
+  if (response.status === 410) {
+    await showResult('This reply link was already used or has expired. Open the chat to reply.');
+    return true;
+  }
+  return false;
+};
+
+// What the user answered: text typed in the box (where the browser has one), or the fixed text of a preset button.
+// Empty when the button was only a plain button, which then opens the chat.
+const replyMessage = (quickReply, event) => {
+  if (event.action === quickReply.text_action) return (event.reply || '').trim();
+  return (quickReply.presets && quickReply.presets[event.action]) || '';
+};
+
 // Tapping the notification opens the app on the page in the payload. A button with its own page opens that one instead,
 // and the button named "dismiss" only closes the notification.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   if (event.action === 'dismiss') return;
   const data = event.notification.data || {};
+  const reply = data.quickReply;
+  const message = reply && event.action ? replyMessage(reply, event) : '';
+  if (message) {
+    event.waitUntil(runQuickReply(reply, message).then((done) => done || openApp(data, event.action)));
+    return;
+  }
   const quick = data.quickAction;
   if (quick && event.action === quick.action) {
     event.waitUntil(runQuickAction(quick).then((done) => done || openApp(data, event.action)));

@@ -7,6 +7,7 @@ export const ENDPOINTS = {
   notification_dismiss: (id: string) => `/notifications/${id}/dismiss`,
   support_token: '/support/token',
   support_messages: '/support/messages',
+  support_messages_read: '/support/messages/read',
   track_visitor: '/visitors/track',
   login: '/auth/login',
   signup: '/auth/signup',

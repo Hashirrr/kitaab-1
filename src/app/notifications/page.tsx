@@ -3,6 +3,7 @@
 import clsx from 'clsx';
 import dayjs from 'dayjs';
 import { useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { FaBell } from 'react-icons/fa';
 import PushPrompt from './PushPrompt';
 import NotificationSkeleton from './NotificationSkeleton';
@@ -17,6 +18,7 @@ import { useSameAsYesterday } from '@/hooks/records/hook';
 import { useAddRecommendedDeed, useDismissNotification, useGetNotifications, useMarkNotificationsRead, useOwnedDeeds } from '@/hooks/notifications/hook';
 
 export default function Notifications() {
+  const router = useRouter();
   const dispatch = useAppDispatch();
   const { mutate: dismiss } = useDismissNotification();
   const { mutate: copyYesterday, isPending: isCopying } = useSameAsYesterday();
@@ -42,6 +44,9 @@ export default function Notifications() {
     NOTIFICATION_DEED_TYPE,
     NOTIFICATION_BADGE_RECOMMENDATION,
     NOTIFICATION_BADGE_REMINDER,
+    NOTIFICATION_BADGE_SUPPORT,
+    NOTIFICATION_SUPPORT_OPEN_CTA,
+    NOTIFICATION_SUPPORT_NEW_COUNT,
     NOTIFICATION_SAME_AS_YESTERDAY_CTA,
     NOTIFICATION_SAME_AS_YESTERDAY_COPYING,
     SAME_AS_YESTERDAY_DONE,
@@ -106,6 +111,8 @@ export default function Notifications() {
           const isAdding = isPending && variables?.id === notification.id;
           const recommendation = notification.type === 'deed_recommendation' ? (notification.data as unknown as DeedRecommendationData | null) : null;
           const isReminder = notification.type === 'daily_reminder';
+          const isSupport = notification.type === 'unread_support_message';
+          const supportCount = Number((notification.data as { unread_count?: number } | null)?.unread_count ?? 1);
           const subDeeds = recommendation?.deed.children ?? [];
           const scales = recommendation?.scale.items ?? [];
           const isAlreadyAdded = !!recommendation && hasDeed(recommendation.category, recommendation.deed.name);
@@ -122,9 +129,10 @@ export default function Notifications() {
                     <span className={styles.badge}>{NOTIFICATION_BADGE_RECOMMENDATION}</span>
                   )}
                   {isReminder && <span className={styles.badge}>{NOTIFICATION_BADGE_REMINDER}</span>}
+                  {isSupport && <span className={styles.badge}>{supportCount > 1 ? `${supportCount} ${NOTIFICATION_SUPPORT_NEW_COUNT}` : NOTIFICATION_BADGE_SUPPORT}</span>}
                 </div>
                 {notification.description && <p className={styles.card__description}>{notification.description}</p>}
-                {!isReminder && <hr className={styles.fading__line} />}
+                {!isReminder && !isSupport && <hr className={styles.fading__line} />}
               </div>
 
               {recommendation && (
@@ -148,7 +156,28 @@ export default function Notifications() {
                 {recommendation && <p className={styles.card__note}>{NOTIFICATION_CUSTOM_NOTE}</p>}
                 {isReminder && <time className={clsx(styles.badge, styles.card__date)} dateTime={notification.created_at}><span className={styles.date__long}>{dayjs(notification.created_at).format('DD MMM YYYY')}</span><span className={styles.date__short}>{dayjs(notification.created_at).format('DD-MM-YY')}</span></time>}
                 <div className={styles.card__actions}>
-                {isReminder ? (
+                {isSupport ? (
+                  <>
+                    <Button
+                      shadow={false}
+                      type='button'
+                      variant={ButtonVariant.secondary}
+                      className={clsx(styles.action, styles.action__secondary)}
+                      onClick={() => dismiss(notification.id)}
+                    >
+                      {NOTIFICATION_REMINDER_DISMISS_CTA}
+                    </Button>
+                    <Button
+                      shadow={false}
+                      type='button'
+                      variant={ButtonVariant.primary}
+                      className={clsx(styles.action, styles.action__primary)}
+                      onClick={() => router.push('/support')}
+                    >
+                      {NOTIFICATION_SUPPORT_OPEN_CTA}
+                    </Button>
+                  </>
+                ) : isReminder ? (
                   <>
                     <Button
                       shadow={false}
