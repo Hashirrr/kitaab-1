@@ -23,6 +23,11 @@ export default function Support() {
     send(text).catch(() => setInputText(text));
   };
 
+  // Opened from the Reply button of a support notification: the box is ready to type in.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('reply')) textareaRef.current?.focus();
+  }, []);
+
   useEffect(() => {
     messagesRef.current?.scrollTo({ top: messagesRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages]);
