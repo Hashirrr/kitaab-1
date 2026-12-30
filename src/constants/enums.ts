@@ -93,11 +93,6 @@ export enum SessionStorage {
   navigations = 'navigations'
 }
 
-export enum DeedHideTypes {
-  none = 'none',
-  hide_from_graphs = 'hide_from_graphs'
-}
-
 export enum DeedTypes {
   scale = 'Scale',
   count = 'Count'
