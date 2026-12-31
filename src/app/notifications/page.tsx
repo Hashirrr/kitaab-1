@@ -46,7 +46,6 @@ export default function Notifications() {
     NOTIFICATION_BADGE_REMINDER,
     NOTIFICATION_BADGE_SUPPORT,
     NOTIFICATION_SUPPORT_OPEN_CTA,
-    NOTIFICATION_SUPPORT_NEW_COUNT,
     NOTIFICATION_SAME_AS_YESTERDAY_CTA,
     NOTIFICATION_SAME_AS_YESTERDAY_COPYING,
     SAME_AS_YESTERDAY_DONE,
@@ -112,7 +111,6 @@ export default function Notifications() {
           const recommendation = notification.type === 'deed_recommendation' ? (notification.data as unknown as DeedRecommendationData | null) : null;
           const isReminder = notification.type === 'daily_reminder';
           const isSupport = notification.type === 'unread_support_message';
-          const supportCount = Number((notification.data as { unread_count?: number } | null)?.unread_count ?? 1);
           const subDeeds = recommendation?.deed.children ?? [];
           const scales = recommendation?.scale.items ?? [];
           const isAlreadyAdded = !!recommendation && hasDeed(recommendation.category, recommendation.deed.name);
@@ -129,7 +127,7 @@ export default function Notifications() {
                     <span className={styles.badge}>{NOTIFICATION_BADGE_RECOMMENDATION}</span>
                   )}
                   {isReminder && <span className={styles.badge}>{NOTIFICATION_BADGE_REMINDER}</span>}
-                  {isSupport && <span className={styles.badge}>{supportCount > 1 ? `${supportCount} ${NOTIFICATION_SUPPORT_NEW_COUNT}` : NOTIFICATION_BADGE_SUPPORT}</span>}
+                  {isSupport && <span className={styles.badge}>{NOTIFICATION_BADGE_SUPPORT}</span>}
                 </div>
                 {notification.description && <p className={styles.card__description}>{notification.description}</p>}
                 {!isReminder && !isSupport && <hr className={styles.fading__line} />}
