@@ -52,10 +52,12 @@ export default function Sidebar() {
     SIDEBAR_LI_HREF_NOTIFICATIONS
   } = PLACEHOLDERS;
 
+  const closeSidebar = () => dispatch(setSidebarExpanded(false));
+
   return (
     <>
       {sidebarExpanded && 
-        <div className={styles.backdrop} onClick={() => dispatch(setSidebarExpanded(false))} />
+        <div className={styles.backdrop} onClick={closeSidebar} />
       }
       <Hamburger
         isOpen={sidebarExpanded}
@@ -80,6 +82,7 @@ export default function Sidebar() {
                   text={item.text}
                   logo={item.logo}
                   href={item.href}
+                  onClick={closeSidebar}
                   badge={item.href === SIDEBAR_LI_HREF_NOTIFICATIONS ? unreadCount : 0}
                 />
               </li>
@@ -91,6 +94,7 @@ export default function Sidebar() {
           <SidebarItem
             logo={<FaGear size={24} />}
             text={SIDEBAR_BTN_SETTINGS}
+            onClick={closeSidebar}
             href={SIDEBAR_BTN_HREF_SETTINGS}
           />
         </footer>

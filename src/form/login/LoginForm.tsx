@@ -7,10 +7,11 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLogin } from '@/hooks/auth/hook';
 import { LoginFormProps } from './interface';
+import { LoginRequest } from '@/hooks/auth/interface';
 import { useAppDispatch } from '@/store/hooks';
 import { takeReturnPath } from '@/utils/session';
 import { SnackbarVariant } from '@/constants/enums';
-import { openSnackbar } from '@/store/slices/uiSlice';
+import { closeSnackbar, openSnackbar } from '@/store/slices/uiSlice';
 import Input from '@/components/primitive/input/Input';
 import OtpVerification from '@/form/signup/OtpVerification';
 import Tooltip from '@/components/primitive/tooltip/Tooltip';
@@ -24,7 +25,14 @@ export default function LoginForm({ onSubmit, onGuestLogin, onForgotPassword, on
   const [pendingEmail, setPendingEmail] = useState('');
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [showOtpScreen, setShowOtpScreen] = useState(false);
-  const { mutateAsync: loginMutation, isPending: isLoginPending } = useLogin();
+  const { mutateAsync: requestLogin, isPending: isLoginPending } = useLogin();
+
+  // Messages from before signing in should not stay on screen afterwards
+  const loginMutation = async (data: LoginRequest) => {
+    const res = await requestLogin(data);
+    dispatch(closeSnackbar());
+    return res;
+  };
 
   const isInOtpFlow = Boolean(isSendingOtp || showOtpScreen);
 
@@ -77,6 +85,7 @@ export default function LoginForm({ onSubmit, onGuestLogin, onForgotPassword, on
         email={pendingEmail}
         onSuccess={() => {
           setShowOtpScreen(false);
+          dispatch(closeSnackbar());
           router.push(takeReturnPath() ?? '/dashboard');
         }}
       />
