@@ -1,8 +1,9 @@
+import { QUERY } from '@/constants/query';
 import { LocalStorage } from '@/constants/enums';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { setPendingPassword, clearPendingPassword } from '@/utils/session';
-import { forgotPassword, login, otpVerify, resendOtp, resetPassword, signup, unlockMasterKey, updateTwoFactor, verifyEmail } from './api';
-import { EmailVerifyResponse, ForgotPasswordRequest, LoginRequest, LoginResponse, OtpVerifyRequest, OtpVerifyResponse, ResendOtpRequest, ResetPasswordRequest, SignupRequest, TwoFactorRequest } from './interface';
+import { forgotPassword, getMe, login, otpVerify, resendOtp, resetPassword, signup, unlockMasterKey, updateTwoFactor, verifyEmail } from './api';
+import { EmailVerifyResponse, ForgotPasswordRequest, LoginRequest, LoginResponse, MeResponse, OtpVerifyRequest, OtpVerifyResponse, ResendOtpRequest, ResetPasswordRequest, SignupRequest, TwoFactorRequest } from './interface';
 
 export const useLogin = () => {
   return useMutation<LoginResponse, Error, LoginRequest>({
@@ -45,9 +46,24 @@ export const useOtpVerify = () => {
   });
 };
 
+export const useGetMe = () => {
+  const hasToken = typeof window !== 'undefined' ? localStorage.getItem(LocalStorage.access_token) : null;
+
+  return useQuery({
+    queryFn: getMe,
+    enabled: !!hasToken,
+    queryKey: [QUERY.me]
+  });
+};
+
 export const useUpdateTwoFactor = () => {
+  const queryClient = useQueryClient();
+
   return useMutation<void, Error, TwoFactorRequest>({
-    mutationFn: updateTwoFactor
+    mutationFn: updateTwoFactor,
+    onSuccess: (_, { two_factor_enabled }) => {
+      queryClient.setQueryData<MeResponse>([QUERY.me], (me) => me && { ...me, two_factor_enabled });
+    }
   });
 };
 

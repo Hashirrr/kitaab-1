@@ -24,6 +24,19 @@ export const takeReturnPath = (): string | null => {
   return path && path.startsWith('/') && !path.startsWith('//') && !path.startsWith('/auth') ? path : null;
 };
 
+// The guest account is shared, so its settings must not be changed by one visitor for everyone.
+export const isGuestSession = (): boolean => {
+  const guestEmail = process.env.NEXT_PUBLIC_GUEST_EMAIL?.trim().toLowerCase();
+  const payload = localStorage.getItem(LocalStorage.access_token)?.split('.')[1];
+  if (!guestEmail || !payload) return false;
+  try {
+    const { email } = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    return email?.trim().toLowerCase() === guestEmail;
+  } catch {
+    return false;
+  }
+};
+
 export const clearUserSession = (): void => {
   localStorage.removeItem(LocalStorage.access_token);
   localStorage.removeItem(LocalStorage.master_key);

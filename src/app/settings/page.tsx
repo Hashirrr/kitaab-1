@@ -2,6 +2,7 @@
 
 import styles from './settings.module.css';
 import { useRouter } from 'next/navigation';
+import TwoFactorSetting from './TwoFactorSetting';
 import { clearUserSession } from '@/utils/session';
 import { useQueryClient } from '@tanstack/react-query';
 import { PLACEHOLDERS } from '@/constants/placeholders';
@@ -38,6 +39,8 @@ export default function Settings() {
           </button>
         </div>
       </div>
+
+      <TwoFactorSetting />
     </div>
   );
 }

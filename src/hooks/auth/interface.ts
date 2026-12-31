@@ -57,5 +57,6 @@ export interface MeResponse {
   key_iv: string;
   key_salt: string;
   full_name: string;
+  two_factor_enabled: boolean;
   encrypted_master_key: string;
 }

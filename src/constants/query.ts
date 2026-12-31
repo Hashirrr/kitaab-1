@@ -1,4 +1,5 @@
 export const QUERY = {
+  me: 'me',
   type: 'type',
   deeds: 'deeds',
   range: 'range',
