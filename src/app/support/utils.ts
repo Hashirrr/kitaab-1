@@ -33,4 +33,6 @@ export const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>, onSen
   }
 };
 
+export const SUPPORT_NOTE = 'Note: Do not share your name, password, recovery key or anything confidential in this chat.';
+
 export const SUPPORT_GREETING = 'Welcome to Kitaab! Send us a message and our support team will reply here.';

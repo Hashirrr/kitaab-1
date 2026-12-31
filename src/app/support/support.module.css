@@ -103,12 +103,20 @@
   }
 }
 
+.note {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 10px 16px 0;
+  text-align: center;
+  color: var(--foreground-3);
+  border-top: 1px solid var(--background-1);
+}
+
 .composer {
   gap: 8px;
   display: flex;
-  padding: 12px;
+  padding: 10px 12px 12px;
   align-items: flex-end;
-  border-top: 1px solid var(--background-1);
 }
 
 .textarea {

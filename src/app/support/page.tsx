@@ -6,7 +6,7 @@ import styles from './support.module.css';
 import { useEffect, useRef, useState } from 'react';
 import { MessageSender } from '@/constants/enums';
 import { useSupportChat } from '@/hooks/support/useSupportChat';
-import { SUPPORT_GREETING, formatMessageTime, handleKeyDown, handleTextareaInput, resetTextareaHeight } from './utils';
+import { SUPPORT_NOTE, SUPPORT_GREETING, formatMessageTime, handleKeyDown, handleTextareaInput, resetTextareaHeight } from './utils';
 
 export default function Support() {
   const [inputText, setInputText] = useState<string>('');
@@ -59,6 +59,8 @@ export default function Support() {
           </div>
         ))}
       </div>
+
+      <p className={styles.note}>{SUPPORT_NOTE}</p>
 
       <div className={styles.composer}>
         <textarea
