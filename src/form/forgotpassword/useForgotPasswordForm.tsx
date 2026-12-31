@@ -5,7 +5,6 @@ import { ForgotPasswordFormValues, UseForgotPasswordFormParams } from './interfa
 export default function useForgotPasswordForm({ onSubmit }: UseForgotPasswordFormParams) {
   return useFormik<ForgotPasswordFormValues>({
     initialValues: {
-      full_name: '',
       email: ''
     },
     validationSchema: forgotPasswordValidationSchema,

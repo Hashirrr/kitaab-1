@@ -1,15 +1,34 @@
 import api from '../axios';
 import { ENDPOINTS } from '@/constants/endpoints';
-import { unwrapMasterKey } from '@/utils/crypto';
+import { createMasterKey, encryptText, unwrapMasterKey, wrapMasterKey } from '@/utils/crypto';
 import { clearPendingPassword, getPendingPassword, setMasterKey } from '@/utils/session';
-import { EmailVerifyResponse, MeResponse, ForgotPasswordRequest, LoginRequest, LoginResponse, OtpVerifyRequest, OtpVerifyResponse, ResendOtpRequest, ResetPasswordRequest, SignupRequest, TwoFactorRequest } from './interface';
+import { EmailVerifyResponse, MeResponse, ForgotPasswordRequest, LoginRequest, LoginResponse, OtpVerifyRequest, OtpVerifyResponse, ResendOtpRequest, ResetPasswordRequest, SignupPayload, SignupRequest, TwoFactorRequest } from './interface';
 
 export const login = async (data: LoginRequest): Promise<LoginResponse> => {
   const response = await api.post<LoginResponse>(ENDPOINTS.login, data);
   return response.data;
 };
 
-export const signup = async (data: SignupRequest): Promise<void> => await api.post(ENDPOINTS.signup, data);
+// The master key is made here, so the server never sees it, the recovery key or the name in readable form.
+export const signup = async ({ recovery_key, full_name, ...data }: SignupRequest): Promise<void> => {
+  const masterKey = createMasterKey();
+  const [encryptedName, byPassword, byRecoveryKey] = await Promise.all([
+    encryptText(masterKey, full_name),
+    wrapMasterKey(data.password, masterKey),
+    wrapMasterKey(recovery_key, masterKey)
+  ]);
+  const payload: SignupPayload = {
+    ...data,
+    full_name: encryptedName,
+    key_iv: byPassword.iv,
+    key_salt: byPassword.salt,
+    encrypted_master_key: byPassword.wrappedKey,
+    recovery_key_iv: byRecoveryKey.iv,
+    recovery_key_salt: byRecoveryKey.salt,
+    recovery_encrypted_master_key: byRecoveryKey.wrappedKey
+  };
+  await api.post(ENDPOINTS.signup, payload);
+};
 
 export const verifyEmail = async (email: string): Promise<EmailVerifyResponse> => {
   const response = await api.get<EmailVerifyResponse>(ENDPOINTS.verify_email(email));

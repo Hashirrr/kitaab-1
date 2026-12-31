@@ -19,6 +19,16 @@ export interface SignupRequest {
   anonymous_id: string;
 }
 
+// What is sent for a signup: the name is encrypted, and the recovery key stays in the browser.
+export interface SignupPayload extends Omit<SignupRequest, 'recovery_key'> {
+  key_iv: string;
+  key_salt: string;
+  recovery_key_iv: string;
+  recovery_key_salt: string;
+  encrypted_master_key: string;
+  recovery_encrypted_master_key: string;
+}
+
 export interface EmailVerifyResponse {
   verified: boolean | null;
 }
@@ -42,7 +52,6 @@ export interface TwoFactorRequest {
 
 export interface ForgotPasswordRequest {
   email: string;
-  full_name: string;
 }
 
 export interface ResetPasswordRequest {

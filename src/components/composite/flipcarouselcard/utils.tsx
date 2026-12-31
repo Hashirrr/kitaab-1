@@ -22,7 +22,7 @@ export const generateDaroodShareefPoints = (count: number = 29, peak: number = 5
     const d = today.subtract(count - 1 - i, 'day');
     const raw = Math.exp(-Math.pow(i - mean, 2) / (2 * Math.pow(sigma, 2)));
     const normalized = base + (peak - base) * ((raw - tail) / (1 - tail));
-    return [d.valueOf(), Math.round(normalized)];
+    return [Date.UTC(d.year(), d.month(), d.date()), Math.round(normalized)];
   });
 };
 

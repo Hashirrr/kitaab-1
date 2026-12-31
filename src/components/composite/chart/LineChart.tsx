@@ -86,7 +86,7 @@ export default function LineChart({ className, seriesData: propSeriesData, check
 
       return days.map((d) => {
         const key = d.format('YYYY-MM-DD');
-        return [d.valueOf(), countMap.get(key) || 0];
+        return [Date.UTC(d.year(), d.month(), d.date()), countMap.get(key) || 0];
       });
     };
 

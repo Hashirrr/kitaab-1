@@ -21,11 +21,9 @@ test.describe('Forgot Password & Reset Password Flow', () => {
 
     // Fill form inside front card
     const frontCard = page.locator('div[class*="front"]').first();
-    const fullNameInput = frontCard.locator('input[name="full_name"]');
     const emailInput = frontCard.locator('input[name="email"]');
     const sendButton = frontCard.locator('button:has-text("Send Reset Link")');
 
-    await fullNameInput.fill('Muhammad Hashir Malik');
     await emailInput.fill('puyareillaye5587@yopmail.com');
 
     await expect(sendButton).toBeEnabled();
@@ -50,11 +48,9 @@ test.describe('Forgot Password & Reset Password Flow', () => {
     await forgotPasswordLink.click();
 
     const frontCard = page.locator('div[class*="front"]').first();
-    const fullNameInput = frontCard.locator('input[name="full_name"]');
     const emailInput = frontCard.locator('input[name="email"]');
     const sendButton = frontCard.locator('button:has-text("Send Reset Link")');
 
-    await fullNameInput.fill('Muhammad Hashir');
     // Incomplete email without TLD
     await emailInput.fill('ahash15@yopmail');
     await emailInput.blur();

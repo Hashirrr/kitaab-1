@@ -11,7 +11,7 @@ import { ForgotPasswordFormProps } from './interface';
 import Input from '@/components/primitive/input/Input';
 import Loader from '@/components/primitive/loader/Loader';
 import useForgotPasswordForm from './useForgotPasswordForm';
-import { FaEnvelope, FaUser, FaKey, FaPaperPlane } from 'react-icons/fa6';
+import { FaEnvelope, FaKey, FaPaperPlane } from 'react-icons/fa6';
 
 export default function ForgotPasswordForm({ onBackToLogin, onSuccess }: ForgotPasswordFormProps) {
   const dispatch = useAppDispatch();
@@ -23,7 +23,6 @@ export default function ForgotPasswordForm({ onBackToLogin, onSuccess }: ForgotP
     onSubmit: async (values) => {
       try {
         await forgotPasswordMutation({
-          full_name: values.full_name.trim(),
           email: values.email.trim().toLowerCase()
         });
         setSubmittedEmail(values.email.trim());
@@ -44,7 +43,7 @@ export default function ForgotPasswordForm({ onBackToLogin, onSuccess }: ForgotP
     }
   });
 
-  const isFormValid = formik.isValid && Boolean(formik.values.full_name.trim()) && Boolean(formik.values.email.trim());
+  const isFormValid = formik.isValid && Boolean(formik.values.email.trim());
 
   if (isSubmitted) {
     return (
@@ -88,25 +87,12 @@ export default function ForgotPasswordForm({ onBackToLogin, onSuccess }: ForgotP
 
       <div className={styles.info__box}>
         <p className={styles.info__text}>
-          Enter your registered name and email to receive a password reset link.
+          Enter your registered email to receive a password reset link.
         </p>
       </div>
 
       <form className={styles.form} onSubmit={formik.handleSubmit} noValidate>
         <div className={styles.inputs__wrapper}>
-          <Input
-            required
-            name="full_name"
-            label="Full Name"
-            placeholder="Enter your full name"
-            value={formik.values.full_name}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            helper={formik.touched.full_name ? formik.errors.full_name : undefined}
-            autoComplete="name"
-            left={<FaUser size={14} />}
-          />
-
           <Input
             required
             type="email"

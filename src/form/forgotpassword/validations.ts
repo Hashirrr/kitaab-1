@@ -1,12 +1,6 @@
 import * as Yup from 'yup';
 
 export const forgotPasswordValidationSchema = Yup.object({
-  full_name: Yup.string()
-    .trim()
-    .min(2, 'Min 2 characters')
-    .matches(/^[a-zA-Z\s'-]+$/, 'Letters and spaces only')
-    .matches(/[a-zA-Z]/, 'Must contain a letter')
-    .required('Full name required'),
   email: Yup.string()
     .trim()
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Invalid email')

@@ -146,7 +146,7 @@ Open Records → pick a date (opens on the latest) → tap one level (or set a c
 Dashboard → choose deed → choose sub-deeds and scale levels → read the pie or line chart → switch range.
 
 ### 6.6 Lost password [Implemented]
-Forgot Password (needs email + full name) → emailed link → enter **recovery key** + new password. Without the recovery key the reset cannot rewrap the encryption key (`BE:auth` `resetPassword`).
+Forgot Password (needs email) → emailed link → enter **recovery key** + new password. Without the recovery key the reset cannot rewrap the encryption key (`BE:auth` `resetPassword`).
 
 ## 7. Deeds, categories, tracking, scoring, accountability — summary
 
@@ -204,7 +204,7 @@ This section is deliberately precise because the product's **identity** leans on
 - The JWT carries the real email as a claim; the `users.email` column stores only an HMAC blind index.
 
 ### Why this is not zero-knowledge [Implemented]
-- The **server generates the master key at signup** from the plaintext password and recovery key it receives, then wraps it (`BE:encryption/encryption.service.ts` `createVault`). It never stores the unwrapped key, but it sees the password in transit at signup, login, and password change.
+- The **browser generates the master key at signup** and wraps it with the password and the recovery key (`FE:utils/crypto.ts` `wrapMasterKey`). The server receives only the wrapped copies and the encrypted name. It still sees the password in transit at signup, login, and password change, and the recovery key at password reset.
 - Passwords are stored as bcrypt (cost 12) with a server-side pepper.
 - The `master_key` in `localStorage` is readable by any script on the origin (an XSS would expose it).
 

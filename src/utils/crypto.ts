@@ -6,6 +6,8 @@ const SCRYPT_P = 1;
 const KEY_LEN = 32;
 const IV_LEN = 12;
 const TAG_LEN = 16;
+const SALT_LEN = 16;
+const MASTER_KEY_LEN = 32;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -56,10 +58,26 @@ const encryptPacked = async (key: Uint8Array<ArrayBuffer>, plain: Uint8Array<Arr
   return packed;
 };
 
+const deriveKey = async (secret: string, salt: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> =>
+  new Uint8Array(await scryptAsync(encoder.encode(secret), salt, { N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P, dkLen: KEY_LEN }));
+
+export const createMasterKey = (): string => toBase64(crypto.getRandomValues(new Uint8Array(MASTER_KEY_LEN)));
+
+// Locks the master key with a password or recovery key, so the server only ever stores the locked copy.
+export const wrapMasterKey = async (secret: string, masterKey: string): Promise<{ salt: string; iv: string; wrappedKey: string }> => {
+  const salt = crypto.getRandomValues(new Uint8Array(SALT_LEN));
+  const packed = await encryptPacked(await deriveKey(secret, salt), fromBase64(masterKey));
+  return {
+    salt: toBase64(salt),
+    iv: toBase64(packed.slice(0, IV_LEN)),
+    wrappedKey: toBase64(packed.slice(IV_LEN))
+  };
+};
+
 export const unwrapMasterKey = async (password: string, keySalt: string, keyIv: string, encryptedMasterKey: string): Promise<string> => {
-  const kek = await scryptAsync(encoder.encode(password), fromBase64(keySalt), { N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P, dkLen: KEY_LEN });
+  const kek = await deriveKey(password, fromBase64(keySalt));
   const wrapped = new Uint8Array([...fromBase64(keyIv), ...fromBase64(encryptedMasterKey)]);
-  const masterKey = await decryptPacked(new Uint8Array(kek), wrapped);
+  const masterKey = await decryptPacked(kek, wrapped);
   return toBase64(masterKey);
 };
 

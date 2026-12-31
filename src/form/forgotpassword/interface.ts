@@ -1,6 +1,5 @@
 export interface ForgotPasswordFormValues {
   email: string;
-  full_name: string;
 }
 
 export interface ForgotPasswordFormProps {
