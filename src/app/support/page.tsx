@@ -20,7 +20,7 @@ export default function Support() {
     if (!text || status !== 'connected') return;
     setInputText('');
     resetTextareaHeight(textareaRef.current);
-    send(text).catch(() => setInputText(text));
+    send(text).catch(() => setInputText((current) => current ? `${text}\n${current}` : text));
   };
 
   // Opened from the Reply button of a support notification: the box is ready to type in.
@@ -49,11 +49,13 @@ export default function Support() {
         </div>
         {messages.map((msg) => (
           <div
-            key={msg.id}
-            className={clsx(styles.message, msg.sender === MessageSender.me ? styles.self : styles.other)}
+            key={msg.key ?? msg.id}
+            className={clsx(styles.message, msg.sender === MessageSender.me ? styles.self : styles.other, msg.pending && styles.is__sending)}
           >
             <div className={styles.bubble}>{msg.text}</div>
-            <span className={styles.message__time}>{formatMessageTime(msg.timestamp)}</span>
+            {msg.pending
+              ? <span className={styles.sending} role='status' aria-label='Sending' />
+              : <span className={styles.message__time}>{formatMessageTime(msg.timestamp)}</span>}
           </div>
         ))}
       </div>

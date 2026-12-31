@@ -34,6 +34,15 @@ const merge = (previous: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] 
   return fresh.length ? [...previous, ...fresh].sort((a, b) => a.timestamp - b.timestamp) : previous;
 };
 
+// Swaps a message that is still sending for the saved one. It is found by its temporary id, or by its text when the live
+// copy arrives before the request answers. The key stays, so the bubble does not appear a second time.
+const settle = (previous: ChatMessage[], saved: ChatMessage, pending_id?: string): ChatMessage[] => {
+  const isPending = (message: ChatMessage) => message.pending && (pending_id ? message.id === pending_id : message.text === saved.text);
+  if (previous.some((message) => message.id === saved.id)) return pending_id ? previous.filter((message) => !isPending(message)) : previous;
+  const sending = previous.find(isPending);
+  return sending ? merge(previous.filter((message) => message !== sending), [{ ...saved, key: sending.key }]) : merge(previous, [saved]);
+};
+
 export function useSupportChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [status, setStatus] = useState<SupportStatus>('connecting');
@@ -75,7 +84,8 @@ export function useSupportChat() {
         await realtime.channels.get(`support:chat:${me.id}`).subscribe((message) => {
           if (message.name !== 'message' && message.name !== 'reply') return;
           const { id, text, ts } = message.data as { id: string; text: string; ts: number };
-          setMessages((previous) => merge(previous, [toChatMessage({ id, text, ts, from_support: message.name === 'reply' })]));
+          const incoming = toChatMessage({ id, text, ts, from_support: message.name === 'reply' });
+          setMessages((previous) => message.name === 'reply' ? merge(previous, [incoming]) : settle(previous, incoming));
           // The reply is on screen, but the backend notifies before the live message lands, so clear it again.
           if (message.name === 'reply') clearNotification();
         });
@@ -92,11 +102,19 @@ export function useSupportChat() {
     };
   }, [clearNotification]);
 
+  // The message shows at once as sending, and is taken away again if it could not be saved.
   const send = useCallback(async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
-    const { data } = await api.post<ApiMessage>(ENDPOINTS.support_messages, { message: trimmed });
-    setMessages((previous) => merge(previous, [toChatMessage(data)]));
+    const pending_id = `pending-${Date.now()}-${Math.random()}`;
+    setMessages((previous) => [...previous, { id: pending_id, key: pending_id, text: trimmed, timestamp: Date.now(), sender: MessageSender.me, pending: true }]);
+    try {
+      const { data } = await api.post<ApiMessage>(ENDPOINTS.support_messages, { message: trimmed });
+      setMessages((previous) => settle(previous, toChatMessage(data), pending_id));
+    } catch (error) {
+      setMessages((previous) => previous.filter((message) => message.id !== pending_id));
+      throw error;
+    }
   }, []);
 
   return { messages, status, send };
