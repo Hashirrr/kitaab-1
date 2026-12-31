@@ -20,6 +20,8 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(title, {
       body,
       tag,
+      // A push that takes the place of an earlier one still makes a sound, instead of changing silently.
+      ...(tag && { renotify: true }),
       actions: actions.map(({ action, title: label, type, placeholder }) => ({ action, title: label, ...(type && { type }), ...(placeholder && { placeholder }) })),
       data: { url, actionUrls, quickAction, quickReply },
       icon: '/icons/icon-192x192.png',
