@@ -23,7 +23,7 @@ self.addEventListener('push', (event) => {
       // A push that takes the place of an earlier one still makes a sound, instead of changing silently.
       ...(tag && { renotify: true }),
       actions: actions.map(({ action, title: label, type, placeholder }) => ({ action, title: label, ...(type && { type }), ...(placeholder && { placeholder }) })),
-      data: { url, actionUrls, quickAction, quickReply },
+      data: { url, actionUrls, quickAction, quickReply, actions },
       icon: '/icons/icon-192x192.png',
       // Android draws the small status-bar icon from transparency only, so this is a white logo on a transparent background.
       badge: '/icons/badge-96x96.png',
@@ -71,9 +71,23 @@ const runQuickAction = async ({ endpoint, token }) => {
   return false;
 };
 
+const REPLY_LINES = 6;
+
+// Puts the notification back after a typed reply, with that reply added, so the user can keep replying from it.
+const showConversation = ({ body, tag, data }, message) =>
+  self.registration.showNotification('Support', {
+    tag,
+    body: [...body.split('\n'), `You: ${message}`].slice(-REPLY_LINES).join('\n'),
+    data,
+    silent: true,
+    actions: data.actions.map(({ action, title, type, placeholder }) => ({ action, title, ...(type && { type }), ...(placeholder && { placeholder }) })),
+    icon: '/icons/icon-192x192.png',
+    badge: '/icons/badge-96x96.png'
+  });
+
 // Answers a support message without opening the app: the token that came inside the push is the proof.
 // Returns false when it could not reach the server, so the caller can open the chat instead.
-const runQuickReply = async ({ endpoint, token }, message) => {
+const runQuickReply = async (notification, { endpoint, token }, message, isTyped) => {
   let response;
   try {
     response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, message }) });
@@ -81,11 +95,12 @@ const runQuickReply = async ({ endpoint, token }, message) => {
     return false;
   }
   if (response.ok) {
-    await showResult('Your reply was sent to Support.');
+    if (isTyped) await showConversation(notification, message);
+    else await showResult('Your reply was sent to Support.');
     return true;
   }
   if (response.status === 410) {
-    await showResult('This reply link was already used or has expired. Open the chat to reply.');
+    await showResult('This reply link has expired. Open the chat to reply.');
     return true;
   }
   return false;
@@ -107,7 +122,7 @@ self.addEventListener('notificationclick', (event) => {
   const reply = data.quickReply;
   const message = reply && event.action ? replyMessage(reply, event) : '';
   if (message) {
-    event.waitUntil(runQuickReply(reply, message).then((done) => done || openApp(data, event.action)));
+    event.waitUntil(runQuickReply(event.notification, reply, message, event.action === reply.text_action).then((done) => done || openApp(data, event.action)));
     return;
   }
   const quick = data.quickAction;

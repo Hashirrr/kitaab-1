@@ -11,6 +11,9 @@ import { useQueryClient } from '@tanstack/react-query';
 // Messages are saved by the backend (POST /support/messages) and delivered live over Ably.
 // The browser only listens: its token cannot publish.
 //   support:chat:{userId}  "message" (this user) and "reply" (support), data { id, text, ts }
+// The tag the backend gives every support push.
+const SUPPORT_PUSH_TAG = 'support-message';
+
 export type SupportStatus = 'connecting' | 'connected' | 'error';
 
 interface ApiMessage {
@@ -48,8 +51,13 @@ export function useSupportChat() {
   const [status, setStatus] = useState<SupportStatus>('connecting');
   const queryClient = useQueryClient();
 
-  // The chat is open, so any support notification is stale: clear it and refresh the sidebar number and the list.
+  // The chat is open, so any support notification is stale: clear it, close its push on this device, and refresh the
+  // sidebar number and the list.
   const clearNotification = useCallback(() => {
+    navigator.serviceWorker?.getRegistration()
+      .then((registration) => registration?.getNotifications({ tag: SUPPORT_PUSH_TAG }))
+      .then((shown) => shown?.forEach((notification) => notification.close()))
+      .catch(() => undefined);
     api.patch(ENDPOINTS.support_messages_read)
       .then(() => queryClient.invalidateQueries({ queryKey: [QUERY.notifications] }))
       .catch(() => undefined);
