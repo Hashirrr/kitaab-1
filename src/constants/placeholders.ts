@@ -123,6 +123,7 @@ export const PLACEHOLDERS = {
   NOTIFICATION_BADGE_REMINDER: 'Daily Reminder',
   NOTIFICATION_BADGE_SUPPORT: 'Support',
   NOTIFICATION_SUPPORT_OPEN_CTA: 'Open chat',
+  NOTIFICATION_SUPPORT_NEW_COUNT: 'new messages',
   NOTIFICATION_SAME_AS_YESTERDAY_CTA: 'Same as Yesterday',
   NOTIFICATION_SAME_AS_YESTERDAY_COPYING: 'Copying...',
   SAME_AS_YESTERDAY_DONE: 'Yesterday\'s records were added to today.',
