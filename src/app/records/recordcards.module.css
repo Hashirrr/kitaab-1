@@ -95,9 +95,9 @@
 }
 
 .mcq__btn {
+  border: none;
   width: 102px;
   height: 34px;
-  border: none;
   display: flex;
   padding: 0 6px;
   cursor: pointer;
@@ -110,7 +110,6 @@
   justify-content: center;
   color: var(--foreground-2);
   background: var(--background-2);
-  border: 2px solid rgba(0, 0, 0, 0.01);
   transition: background-color 200ms ease, color 200ms ease;
 }
 
@@ -178,9 +177,9 @@
 }
 
 .stepper__btn {
+  border: none;
   width: 34px;
   height: 34px;
-  border: none;
   display: flex;
   cursor: pointer;
   font-size: 14px;
@@ -190,7 +189,6 @@
   justify-content: center;
   color: var(--foreground-2);
   background: var(--background-2);
-  border: 2px solid rgba(0, 0, 0, 0.01);
   transition: background-color 200ms ease, color 200ms ease;
 }
 
@@ -202,9 +200,9 @@
 }
 
 .submit__btn {
+  border: none;
   width: 140px;
   height: 38px;
-  border: none;
   display: flex;
   outline: none;
   cursor: pointer;
@@ -215,7 +213,6 @@
   justify-content: center;
   color: var(--background-3);
   background: var(--foreground-2);
-  border: 2px solid rgba(0, 0, 0, 0.01);
   transition: background-color 200ms ease, color 200ms ease, opacity 200ms ease;
 }
 

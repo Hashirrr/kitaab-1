@@ -55,6 +55,7 @@
 }
 
 .primary__btn, .secondary__btn {
+  border: none;
   width: 100px;
   height: 30px;
   display: flex;
@@ -66,7 +67,6 @@
   align-items: center;
   letter-spacing: 0.75;
   justify-content: center;
-  border: 2px solid rgba(0, 0, 0, 0.01);
   transition: transform 250ms ease, background-color 250ms ease;
 }
 

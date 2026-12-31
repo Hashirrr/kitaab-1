@@ -13,7 +13,6 @@
   flex-direction: column;
   box-shadow: var(--box-shadow);
   background: var(--background-3);
-  border: 1px solid var(--background-1);
 }
 
 .section__header {

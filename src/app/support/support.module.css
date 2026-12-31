@@ -6,7 +6,6 @@
   flex-direction: column;
   box-shadow: var(--box-shadow);
   background: var(--background-3);
-  border: 1px solid var(--background-1);
   /* The page reserves 72px above (padding, header, gap) and 72px of bottom padding:
      keep 16px at the bottom and cancel the rest so the card fills the screen without scrolling the page. */
   margin-bottom: -56px;
@@ -69,13 +68,11 @@
   white-space: pre-wrap;
   color: var(--foreground-1);
   background: var(--background-2);
-  border: 1px solid var(--background-1);
 }
 
 .self .bubble {
   color: var(--background-3);
   background: var(--foreground-1);
-  border-color: var(--foreground-1);
 }
 
 .message__time {

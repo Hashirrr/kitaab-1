@@ -29,7 +29,6 @@
   justify-content: center;
   box-shadow: var(--box-shadow);
   background: var(--background-3);
-  border: 1px solid var(--background-1);
 }
 
 .icon {
@@ -120,7 +119,6 @@
   border-radius: 12px;
   color: var(--foreground-3);
   background: var(--background-2);
-  border: 1px solid var(--background-1);
 }
 
 .card__title {
@@ -188,7 +186,6 @@
   border-radius: 12px;
   color: var(--foreground-2);
   background: var(--background-2);
-  border: 1px solid var(--background-1);
 }
 
 .plain {
@@ -213,6 +210,7 @@
 
 /* Same size and look as the scale buttons on the Records page: selected is the dark one, not selected the light one. */
 .card__actions .action {
+  border: none;
   width: 120px;
   height: 34px;
   min-width: 0;
@@ -220,7 +218,6 @@
   font-size: 12px;
   font-weight: 500;
   border-radius: 6px;
-  border: 2px solid rgba(0, 0, 0, 0.01);
 }
 
 .card__actions .action__primary {

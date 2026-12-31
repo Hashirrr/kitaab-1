@@ -1,4 +1,5 @@
 .hamburger {
+  border: none;
   gap: 5px;
   top: 16px;
   padding: 0;
@@ -15,7 +16,6 @@
   justify-content: center;
   transition: left 250ms ease;
   background: var(--background-1);
-  border: 2px solid rgba(0, 0, 0, 0.01);
 }
 
 @media (max-width: 768px) {

@@ -68,9 +68,9 @@
 }
 
 .nav__btn {
+    border: none;
     width: 26px;
     height: 26px;
-    border: none;
     display: flex;
     cursor: pointer;
     border-radius: 6px;
@@ -78,7 +78,6 @@
     justify-content: center;
     color: var(--foreground-2);
     background: var(--background-2);
-    border: 2px solid rgba(0, 0, 0, 0.01);
     transition: background-color 200ms ease, color 200ms ease;
 }
 
