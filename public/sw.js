@@ -73,14 +73,17 @@ const runQuickAction = async ({ endpoint, token }) => {
 
 const REPLY_LINES = 6;
 
-// Puts the notification back after a typed reply, with that reply added, so the user can keep replying from it.
-const showConversation = ({ body, tag, data }, message) =>
+// Updates the notification in place after a typed reply, with that reply added, so the user can keep replying from it.
+// renotify brings it back on screen where the system hid it after the tap; silent keeps it from ringing for their own reply.
+const showConversation = ({ body, tag, data, actions }, message) =>
   self.registration.showNotification('Support', {
     tag,
     body: [...body.split('\n'), `You: ${message}`].slice(-REPLY_LINES).join('\n'),
     data,
     silent: true,
-    actions: data.actions.map(({ action, title, type, placeholder }) => ({ action, title, ...(type && { type }), ...(placeholder && { placeholder }) })),
+    ...(tag && { renotify: true }),
+    // A push that arrived before an update of this file has its buttons only on the notification itself.
+    actions: (data.actions || [...actions]).map(({ action, title, type, placeholder }) => ({ action, title, ...(type && { type }), ...(placeholder && { placeholder }) })),
     icon: '/icons/icon-192x192.png',
     badge: '/icons/badge-96x96.png'
   });
@@ -95,11 +98,12 @@ const runQuickReply = async (notification, { endpoint, token }, message, isTyped
     return false;
   }
   if (response.ok) {
-    if (isTyped) await showConversation(notification, message);
-    else await showResult('Your reply was sent to Support.');
+    if (isTyped) return showConversation(notification, message).then(() => true);
+    await showResult('Your reply was sent to Support.');
     return true;
   }
   if (response.status === 410) {
+    notification.close();
     await showResult('This reply link has expired. Open the chat to reply.');
     return true;
   }
@@ -116,13 +120,19 @@ const replyMessage = (quickReply, event) => {
 // Tapping the notification opens the app on the page in the payload. A button with its own page opens that one instead,
 // and the button named "dismiss" only closes the notification.
 self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  if (event.action === 'dismiss') return;
   const data = event.notification.data || {};
   const reply = data.quickReply;
   const message = reply && event.action ? replyMessage(reply, event) : '';
+  // A typed reply keeps its notification open, because it is updated in place.
+  const isTyped = !!message && event.action === reply.text_action;
+  if (!isTyped) event.notification.close();
+  if (event.action === 'dismiss') return;
   if (message) {
-    event.waitUntil(runQuickReply(event.notification, reply, message, event.action === reply.text_action).then((done) => done || openApp(data, event.action)));
+    event.waitUntil(runQuickReply(event.notification, reply, message, isTyped).then((done) => {
+      if (done) return undefined;
+      event.notification.close();
+      return openApp(data, event.action);
+    }));
     return;
   }
   const quick = data.quickAction;
